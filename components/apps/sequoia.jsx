@@ -174,7 +174,7 @@ Act as Jeevan's representative. Use this info to answer queries accurately. If a
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': 'Bearer REMOVED-KEY'
+          'Authorization': `Bearer ${import.meta.env.VITE_NVIDIA_API_KEY}`
         },
         body: JSON.stringify({
           model: 'meta/llama-3.1-70b-instruct',
