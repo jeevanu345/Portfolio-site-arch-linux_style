@@ -22,3 +22,12 @@ test('fallback reads the same starter file through GitHub raw content', () => {
     assert.equal(sourceWorkspace().raw, 'https://raw.githubusercontent.com/jeevanu345/Portfolio-site-arch-linux_style/main/src/App.jsx');
     assert.equal(sourceWorkspace('regular').raw, 'https://raw.githubusercontent.com/jeevanu345/portfolio-site/main/pages/index.tsx');
 });
+
+test('GitHub paths encode filename characters and identify text files', async () => {
+    const { sourceFile, canPreview } = await import('../lib/source-workspace.mjs');
+    const source = sourceFile('linux', 'components/util components/clock.jsx');
+    assert.match(source.raw, /components\/util%20components\/clock\.jsx$/);
+    assert.match(source.github, /\/blob\/main\//);
+    assert.equal(canPreview('components/util components/clock.jsx'), true);
+    assert.equal(canPreview('public/images/logos/logo.png'), false);
+});
