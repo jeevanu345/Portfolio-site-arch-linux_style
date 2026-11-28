@@ -44,39 +44,23 @@ export class Gedit extends Component {
     };
 
     render() {
-        const fieldClass = 'w-full text-ubt-gedit-orange focus:bg-ub-gedit-light outline-none text-sm pl-6 py-1 bg-transparent';
         return (
-            <form onSubmit={this.sendMessage} className="w-full h-full relative flex flex-col bg-ub-cool-grey text-white select-none">
-                <div className="flex items-center justify-between w-full bg-ub-gedit-light bg-opacity-60 border-b border-t border-blue-400 text-sm">
-                    <span className="font-bold ml-2">Send a Message to Me</span>
-                    <button type="submit" disabled={this.state.sending} className="border border-black bg-black bg-opacity-50 px-3 py-0.5 my-1 mx-1 rounded hover:bg-opacity-80 disabled:opacity-50">
-                        {this.state.sending ? 'Sending…' : 'Send'}
-                    </button>
+            <form onSubmit={this.sendMessage} className="arch-contact">
+                <p>Reach out about engineering work, research, or collaboration.</p>
+                <div className="arch-project-links">
+                    <a href="mailto:jeevanu345@gmail.com">jeevanu345@gmail.com</a>
+                    <a href="https://www.linkedin.com/in/jeevanu345/">LinkedIn ↗</a>
                 </div>
-                <div className="relative flex-grow flex flex-col bg-ub-gedit-dark font-normal windowMainScreen">
-                    <div className="absolute left-0 top-0 h-full px-2 bg-ub-gedit-darker"></div>
-                    <div className="relative">
-                        <input id="sender-name" name="name" aria-label="Your name" className={fieldClass} placeholder="Your name" autoComplete="name" maxLength={100} required />
-                        <span className="absolute left-1 top-1/2 transform -translate-y-1/2 font-bold text-sm text-ubt-gedit-blue">1</span>
-                    </div>
-                    <div className="relative">
-                        <input id="sender-email" name="email" aria-label="Your email" className={fieldClass} placeholder="Your email" autoComplete="email" type="email" maxLength={254} required />
-                        <span className="absolute left-1 top-1/2 transform -translate-y-1/2 font-bold text-sm text-ubt-gedit-blue">2</span>
-                    </div>
-                    <div className="relative">
-                        <input id="sender-subject" name="subject" aria-label="Subject" className={fieldClass + ' gedit-subject'} placeholder="Subject" maxLength={200} required />
-                        <span className="absolute left-1 top-1/2 transform -translate-y-1/2 font-bold text-sm text-ubt-gedit-blue">3</span>
-                    </div>
-                    <div className="relative flex-grow">
-                        <textarea id="sender-message" name="message" aria-label="Message" className={fieldClass + ' gedit-message resize-none h-full windowMainScreen'} placeholder="Message" maxLength={5000} required />
-                        <span className="absolute left-1 top-1 font-bold text-sm text-ubt-gedit-blue">4</span>
-                    </div>
+                <div className="arch-contact-fields">
+                    <label>Name <input name="name" autoComplete="name" maxLength={100} required /></label>
+                    <label>Email <input name="email" autoComplete="email" type="email" maxLength={254} required /></label>
                 </div>
-                {this.state.status && (
-                    <p role={this.state.error ? 'alert' : 'status'} className="px-3 py-2 text-sm bg-black bg-opacity-50">
-                        {this.state.status}
-                    </p>
-                )}
+                <label>Subject <input name="subject" maxLength={200} required /></label>
+                <label>Message <textarea name="message" rows="4" maxLength={5000} required /></label>
+                <div className="arch-actions">
+                    <button type="submit" disabled={this.state.sending}>{this.state.sending ? 'Sending…' : 'Send message'}</button>
+                </div>
+                {this.state.status && <p role={this.state.error ? 'alert' : 'status'}>{this.state.status}</p>}
             </form>
         );
     }

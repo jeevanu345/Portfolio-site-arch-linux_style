@@ -169,7 +169,7 @@ export class Calc extends Component {
     }
 
     closeTerminal = () => {
-        $("#close-calc").trigger('click');
+        this.props.closeApp?.();
     }
 
     handleCommands = (command, rowId) => {

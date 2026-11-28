@@ -1,50 +1,27 @@
-import { Component } from 'react'
+import React, { useEffect, useState } from 'react';
 
-export default class Clock extends Component {
-    constructor() {
-        super();
-        this.month_list = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-        this.day_list = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-        this.state = {
-            hour_12: true,
-            current_time: new Date()
+const dayFormat = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+const timeFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+
+export default function Clock({ onlyTime, onlyDay }) {
+    const [now, setNow] = useState(() => new Date());
+    useEffect(() => {
+        let timer;
+        const update = () => {
+            clearTimeout(timer);
+            if (document.hidden) return;
+            const time = new Date();
+            setNow(time);
+            timer = setTimeout(update, 60000 - (time.getTime() % 60000));
         };
-    }
-
-    componentDidMount() {
-        this.update_time = setInterval(() => {
-            this.setState({ current_time: new Date() });
-        }, 10 * 1000);
-    }
-
-    componentWillUnmount() {
-        clearInterval(this.update_time);
-    }
-
-    render() {
-        const { current_time } = this.state;
-
-        let day = this.day_list[current_time.getDay()];
-        let hour = current_time.getHours();
-        let minute = current_time.getMinutes();
-        let month = this.month_list[current_time.getMonth()];
-        let date = current_time.getDate().toLocaleString();
-        let meridiem = (hour < 12 ? "AM" : "PM");
-
-        if (minute.toLocaleString().length === 1) {
-            minute = "0" + minute
-        }
-
-        if (this.state.hour_12 && hour > 12) hour -= 12;
-
-        let display_time;
-        if (this.props.onlyTime) {
-            display_time = hour + ":" + minute + " " + meridiem;
-        }
-        else if (this.props.onlyDay) {
-            display_time = day + " " + month + " " + date;
-        }
-        else display_time = day + " " + month + " " + date + " " + hour + ":" + minute + " " + meridiem;
-        return <span>{display_time}</span>;
-    }
+        update();
+        document.addEventListener('visibilitychange', update);
+        return () => {
+            clearTimeout(timer);
+            document.removeEventListener('visibilitychange', update);
+        };
+    }, []);
+    const day = dayFormat.format(now);
+    const time = timeFormat.format(now);
+    return <time dateTime={now.toISOString()}>{onlyTime ? time : onlyDay ? day : `${day} ${time}`}</time>;
 }

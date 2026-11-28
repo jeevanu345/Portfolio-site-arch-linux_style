@@ -1,298 +1,170 @@
-import React, { Component } from 'react';
-import Draggable from 'react-draggable';
-import Settings from '../apps/settings';
-import ReactGA from 'react-ga4';
-import { displayTerminal } from '../apps/terminal'
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { clampWindow, snapWindow } from '../../lib/window-geometry.mjs';
 
-export class Window extends Component {
-    constructor() {
-        super();
-        this.id = null;
-        this.startX = 60;
-        this.startY = 10;
-        this.state = {
-            cursorType: "cursor-default",
-            width: 60,
-            height: 85,
-            closed: false,
-            maximized: false,
-            parentSize: {
-                height: 100,
-                width: 100
-            }
+export default function Window({ app, active, hidden, compact, layer, focusWindow, close, minimize, children }) {
+    const frame = useRef(null);
+    const title = useRef(null);
+    const bounds = useRef(null);
+    const gesture = useRef(null);
+    const paint = useRef(0);
+    const layoutAnimation = useRef(null);
+    const initialLayer = useRef(layer);
+    const menu = useRef(null);
+    const [geometry, setGeometry] = useState(null);
+    const [mode, setMode] = useState(null);
+    const restoreGeometry = useRef(null);
+    const focused = useRef(false);
+
+    useLayoutEffect(() => {
+        const parent = frame.current.parentElement;
+        const measure = () => {
+            const { clientWidth: width, clientHeight: height } = parent;
+            if (!width || !height) return;
+            bounds.current = { width, height };
+            setGeometry(previous => clampWindow(previous || {
+                x: 30 + initialLayer.current * 24, y: 32 + initialLayer.current * 22, width: Math.round(width * .66), height: Math.round(height * .76),
+            }, bounds.current));
+        };
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(parent);
+        return () => observer.disconnect();
+    }, []);
+
+    useLayoutEffect(() => {
+        if (active && !hidden && !focused.current && !frame.current.contains(document.activeElement)) {
+            title.current?.focus({ preventScroll: true });
+        }
+        focused.current = active && !hidden;
+    }, [active, hidden]);
+
+    useEffect(() => () => {
+        cancelAnimationFrame(paint.current);
+        layoutAnimation.current?.cancel();
+    }, []);
+
+    function applyRect(rect) {
+        if (!frame.current || !rect) return;
+        frame.current.style.transform = `translate3d(${rect.x}px, ${rect.y}px, 0)`;
+        frame.current.style.width = `${rect.width}px`;
+        frame.current.style.height = `${rect.height}px`;
+    }
+
+    useLayoutEffect(() => {
+        if (!compact && bounds.current && !gesture.current) {
+            applyRect(mode ? snapWindow(mode, bounds.current) : geometry);
+        }
+    }, [compact, geometry, mode]);
+
+    function setLayout(nextMode) {
+        if (!bounds.current) return;
+        if (mode === null) restoreGeometry.current = geometry;
+        const next = nextMode ? snapWindow(nextMode, bounds.current)
+            : clampWindow(restoreGeometry.current || geometry, bounds.current);
+        const surface = frame.current.firstElementChild;
+        const motionAllowed = !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+            frame.current.closest('[data-motion]').dataset.motion !== 'reduced';
+        const before = motionAllowed ? surface.getBoundingClientRect() : null;
+        layoutAnimation.current?.cancel();
+        applyRect(next);
+        if (before && surface.animate && next.width && next.height) {
+            const after = frame.current.getBoundingClientRect();
+            layoutAnimation.current = surface.animate([
+                { transformOrigin: 'top left', transform: `translate(${before.x - after.x}px, ${before.y - after.y}px) scale(${before.width / after.width}, ${before.height / after.height})` },
+                { transformOrigin: 'top left', transform: 'none' },
+            ], { duration: 175, easing: 'cubic-bezier(.23, 1, .32, 1)' });
+        }
+        setMode(nextMode);
+        if (nextMode === null) setGeometry(next);
+        if (menu.current?.open) {
+            menu.current.open = false;
+            menu.current.querySelector('summary')?.focus();
         }
     }
 
-    componentDidMount() {
-        this.id = this.props.id;
-        this.setDefaultWindowDimenstion();
-
-        // google analytics
-        ReactGA.send({ hitType: "pageview", page: `/${this.id}`, title: "Custom Title" });
-
-        // on window resize, resize boundary
-        window.addEventListener('resize', this.resizeBoundries);
+    function begin(event, type) {
+        if (compact || mode || event.button !== 0 || !bounds.current || !geometry) return;
+        layoutAnimation.current?.cancel();
+        event.currentTarget.setPointerCapture(event.pointerId);
+        gesture.current = { type, start: geometry, next: geometry, x: event.clientX, y: event.clientY };
     }
 
-    componentWillUnmount() {
-        ReactGA.send({ hitType: "pageview", page: "/desktop", title: "Custom Title" });
-
-        window.removeEventListener('resize', this.resizeBoundries);
-    }
-
-    setDefaultWindowDimenstion = () => {
-        if (window.innerWidth < 640) {
-            this.setState({ height: 60, width: 85 }, this.resizeBoundries);
-        }
-        else {
-            this.setState({ height: 85, width: 60 }, this.resizeBoundries);
-        }
-    }
-
-    resizeBoundries = () => {
-        this.setState({
-            parentSize: {
-                height: window.innerHeight //parent height
-                    - (window.innerHeight * (this.state.height / 100.0))  // this window's height
-                    - 28 // some padding
-                ,
-                width: window.innerWidth // parent width
-                    - (window.innerWidth * (this.state.width / 100.0)) //this window's width
-            }
+    function move(event) {
+        const drag = gesture.current;
+        if (!drag) return;
+        const dx = event.clientX - drag.x;
+        const dy = event.clientY - drag.y;
+        const { start } = drag;
+        const proposed = drag.type === 'move'
+            ? { ...start, x: start.x + dx, y: start.y + dy }
+            : { ...start, width: Math.min(bounds.current.width - start.x, start.width + dx), height: Math.min(bounds.current.height - start.y, start.height + dy) };
+        drag.next = clampWindow(proposed, bounds.current);
+        if (paint.current) return;
+        paint.current = requestAnimationFrame(() => {
+            paint.current = 0;
+            applyRect(gesture.current?.next);
         });
     }
 
-    changeCursorToMove = () => {
-        this.focusWindow();
-        if (this.state.maximized) {
-            this.restoreWindow();
-        }
-        this.setState({ cursorType: "cursor-move" })
+    function finish(event) {
+        const drag = gesture.current;
+        if (!drag) return;
+        cancelAnimationFrame(paint.current);
+        paint.current = 0;
+        gesture.current = null;
+        const next = event.type === 'pointerup' ? drag.next : drag.start;
+        applyRect(next);
+        setGeometry(next);
     }
 
-    changeCursorToDefault = () => {
-        this.setState({ cursorType: "cursor-default" })
-    }
+    const pointerHandlers = { onPointerMove: move, onPointerUp: finish, onPointerCancel: finish, onLostPointerCapture: finish };
 
-    handleVerticleResize = () => {
-        this.setState({ height: this.state.height + 0.1 }, this.resizeBoundries);
-    }
-
-    handleHorizontalResize = () => {
-        this.setState({ width: this.state.width + 0.1 }, this.resizeBoundries);
-    }
-
-    setWinowsPosition = () => {
-        var r = document.querySelector("#" + this.id);
-        var rect = r.getBoundingClientRect();
-        r.style.setProperty('--window-transform-x', rect.x.toFixed(1).toString() + "px");
-        r.style.setProperty('--window-transform-y', (rect.y.toFixed(1) - 32).toString() + "px");
-    }
-
-    checkOverlap = () => {
-        var r = document.querySelector("#" + this.id);
-        var rect = r.getBoundingClientRect();
-        if (rect.x.toFixed(1) < 50) { // if this window overlapps with SideBar
-            this.props.hideSideBar(this.id, true);
-        }
-        else {
-            this.props.hideSideBar(this.id, false);
-        }
-    }
-
-    focusWindow = () => {
-        this.props.focus(this.id);
-    }
-
-    minimizeWindow = () => {
-        let posx = -310;
-        if (this.state.maximized) {
-            posx = -510;
-        }
-        this.setWinowsPosition();
-        // get corrosponding sidebar app's position
-        var r = document.querySelector("#sidebar-" + this.id);
-        var sidebBarApp = r.getBoundingClientRect();
-
-        r = document.querySelector("#" + this.id);
-        // translate window to that position
-        r.style.transform = `translate(${posx}px,${sidebBarApp.y.toFixed(1) - 240}px) scale(0.2)`;
-        this.props.hasMinimised(this.id);
-    }
-
-    restoreWindow = () => {
-        var r = document.querySelector("#" + this.id);
-        this.setDefaultWindowDimenstion();
-        // get previous position
-        let posx = r.style.getPropertyValue("--window-transform-x");
-        let posy = r.style.getPropertyValue("--window-transform-y");
-
-        r.style.transform = `translate(${posx},${posy})`;
-        setTimeout(() => {
-            this.setState({ maximized: false });
-            this.checkOverlap();
-        }, 300);
-    }
-
-    maximizeWindow = () => {
-        if (this.state.maximized) {
-            this.restoreWindow();
-        }
-        else {
-            this.focusWindow();
-            var r = document.querySelector("#" + this.id);
-            this.setWinowsPosition();
-            // translate window to maximize position
-            r.style.transform = `translate(-1pt,-2pt)`;
-            this.setState({ maximized: true, height: 96.3, width: 100.2 });
-            this.props.hideSideBar(this.id, true);
-        }
-    }
-
-    closeWindow = () => {
-        this.setWinowsPosition();
-        this.setState({ closed: true }, () => {
-            this.props.hideSideBar(this.id, false);
-            setTimeout(() => {
-                this.props.closed(this.id)
-            }, 300) // after 300ms this window will be unmounted from parent (Desktop)
-        });
-    }
-
-    render() {
-        return (
-            <Draggable
-                axis="both"
-                handle=".bg-ub-window-title"
-                grid={[1, 1]}
-                scale={1}
-                onStart={this.changeCursorToMove}
-                onStop={this.changeCursorToDefault}
-                onDrag={this.checkOverlap}
-                allowAnyClick={false}
-                defaultPosition={{ x: this.startX, y: this.startY }}
-                bounds={{ left: 0, top: 0, right: this.state.parentSize.width, bottom: this.state.parentSize.height }}
-            >
-                <div style={{ width: `${this.state.width}%`, height: `${this.state.height}%` }}
-                    className={this.state.cursorType + " " + (this.state.closed ? " closed-window " : "") + (this.state.maximized ? " duration-300 rounded-none" : " rounded-lg rounded-b-none") + (this.props.minimized ? " opacity-0 invisible duration-200 " : "") + (this.props.isFocused ? " z-30 " : " z-20 notFocused") + " opened-window overflow-hidden min-w-1/4 min-h-1/4 main-window absolute window-shadow border-black border-opacity-40 border border-t-0 flex flex-col"}
-                    id={this.id}
-                >
-                    <WindowYBorder resize={this.handleHorizontalResize} />
-                    <WindowXBorder resize={this.handleVerticleResize} />
-                    <WindowTopBar title={this.props.title} />
-                    <WindowEditButtons minimize={this.minimizeWindow} maximize={this.maximizeWindow} isMaximised={this.state.maximized} close={this.closeWindow} id={this.id} />
-                    {(this.id === "settings"
-                        ? <Settings changeBackgroundImage={this.props.changeBackgroundImage} currBgImgName={this.props.bg_image_name} />
-                        : <WindowMainScreen screen={this.props.screen} title={this.props.title}
-                            addFolder={this.props.id === "terminal" ? this.props.addFolder : null}
-                            openApp={this.props.openApp} />)}
-                </div>
-            </Draggable >
-        )
-    }
-}
-
-export default Window
-
-// Window's title bar
-export function WindowTopBar(props) {
     return (
-        <div className={" relative bg-ub-window-title border-t-2 border-white border-opacity-5 py-1.5 px-3 text-white w-full select-none rounded-b-none"}>
-            <div className="flex justify-center text-sm font-bold">{props.title}</div>
+        <div ref={frame} id={app.id} className={`arch-window main-window ${compact ? 'arch-window-compact' : ''}`}
+            hidden={hidden} data-active={active} style={{ zIndex: layer + 1 }}
+            onPointerDown={() => !active && focusWindow(app.id)}
+            onFocusCapture={() => !active && focusWindow(app.id)}
+            onKeyDown={event => {
+                if (event.key === 'Escape' && active && !event.defaultPrevented && !event.nativeEvent.isComposing &&
+                    !event.target.closest('input, textarea, select, [contenteditable]')) close(app.id);
+            }}>
+            <section className="arch-window-surface" role="region" aria-labelledby={`title-${app.id}`}>
+                <header className="arch-window-header">
+                    {compact && <button type="button" className="arch-back" onClick={() => close(app.id)}>‹ Back</button>}
+                    <div className="arch-window-grip" onPointerDown={event => begin(event, 'move')}
+                        onDoubleClick={() => !compact && setLayout(mode === 'max' ? null : 'max')} {...pointerHandlers}>
+                        <img width="18" height="18" src={app.icon} alt="" />
+                        <h2 ref={title} tabIndex={-1} id={`title-${app.id}`}>{app.title}</h2>
+                    </div>
+                    {!compact && (
+                        <div className="arch-window-actions">
+                            <details ref={menu} className="arch-window-menu" onKeyDown={event => {
+                                if (event.key === 'Escape' && menu.current?.open) {
+                                    event.stopPropagation();
+                                    menu.current.open = false;
+                                    menu.current.querySelector('summary')?.focus();
+                                }
+                            }}>
+                                <summary aria-label="Window layout" title="Window layout">▤</summary>
+                                <div>
+                                    <button type="button" onClick={() => setLayout('left')}>Snap left</button>
+                                    <button type="button" onClick={() => setLayout('right')}>Snap right</button>
+                                    <button type="button" onClick={() => setLayout(null)}>Restore size</button>
+                                </div>
+                            </details>
+                            <button type="button" aria-label="Minimize window" title="Minimize" onClick={() => minimize(app.id)}>−</button>
+                            <button type="button" aria-label={mode === 'max' ? 'Restore window' : 'Maximize window'}
+                                title={mode === 'max' ? 'Restore' : 'Maximize'} onClick={() => setLayout(mode === 'max' ? null : 'max')}>□</button>
+                            <button type="button" id={`close-${app.id}`} aria-label={`Close ${app.title}`} title="Close"
+                                onClick={() => close(app.id)}>×</button>
+                        </div>
+                    )}
+                </header>
+                <div className="arch-window-content">{children}</div>
+                {!compact && !mode && (
+                    <div className="arch-resize-handle" aria-hidden="true" onPointerDown={event => begin(event, 'resize')} {...pointerHandlers} />
+                )}
+            </section>
         </div>
-    )
-}
-
-// Window's Borders
-export class WindowYBorder extends Component {
-    componentDidMount() {
-        this.trpImg = new Image(0, 0);
-        this.trpImg.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-        this.trpImg.style.opacity = 0;
-    }
-    render() {
-        return (
-            <div className=" window-y-border border-transparent border-1 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2" onDragStart={(e) => { e.dataTransfer.setDragImage(this.trpImg, 0, 0) }} onDrag={this.props.resize}>
-            </div>
-        )
-    }
-}
-
-export class WindowXBorder extends Component {
-    componentDidMount() {
-        this.trpImg = new Image(0, 0);
-        this.trpImg.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-        this.trpImg.style.opacity = 0;
-    }
-    render() {
-        return (
-            <div className=" window-x-border border-transparent border-1 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2" onDragStart={(e) => { e.dataTransfer.setDragImage(this.trpImg, 0, 0) }} onDrag={this.props.resize}>
-            </div>
-        )
-    }
-}
-
-// Window's Edit Buttons
-export function WindowEditButtons(props) {
-    return (
-        <div className="absolute select-none right-0 top-0 mt-1 mr-1 flex justify-center items-center">
-            <span className="mx-1.5 bg-white bg-opacity-0 hover:bg-opacity-10 rounded-full flex justify-center mt-1 h-5 w-5 items-center" onClick={props.minimize}>
-                <img
-                    src="/themes/Yaru/window/window-minimize-symbolic.svg"
-                    alt="Arch Linux window minimize"
-                    className="h-5 w-5 inline"
-                />
-            </span>
-            {
-                (props.isMaximised
-                    ?
-                    <span className="mx-2 bg-white bg-opacity-0 hover:bg-opacity-10 rounded-full flex justify-center mt-1 h-5 w-5 items-center" onClick={props.maximize}>
-                        <img
-                            src="/themes/Yaru/window/window-restore-symbolic.svg"
-                            alt="Arch Linux window restore"
-                            className="h-5 w-5 inline"
-                        />
-                    </span>
-                    :
-                    <span className="mx-2 bg-white bg-opacity-0 hover:bg-opacity-10 rounded-full flex justify-center mt-1 h-5 w-5 items-center" onClick={props.maximize}>
-                        <img
-                            src="/themes/Yaru/window/window-maximize-symbolic.svg"
-                            alt="Arch Linux window maximize"
-                            className="h-5 w-5 inline"
-                        />
-                    </span>
-                )
-            }
-            <button tabIndex="-1" id={`close-${props.id}`} className="mx-1.5 focus:outline-none cursor-default bg-ub-orange bg-opacity-90 hover:bg-opacity-100 rounded-full flex justify-center mt-1 h-5 w-5 items-center" onClick={props.close}>
-                <img
-                    src="/themes/Yaru/window/window-close-symbolic.svg"
-                    alt="Arch Linux window close"
-                    className="h-5 w-5 inline"
-                />
-            </button>
-        </div>
-    )
-}
-
-// Window's Main Screen
-export class WindowMainScreen extends Component {
-    constructor() {
-        super();
-        this.state = {
-            setDarkBg: false,
-        }
-    }
-    componentDidMount() {
-        console.log("here", this.props.screen);
-        setTimeout(() => {
-            this.setState({ setDarkBg: true });
-        }, 3000);
-    }
-    render() {
-        return (
-            <div className={"w-full flex-grow z-20 max-h-full overflow-y-auto windowMainScreen" + (this.state.setDarkBg ? " bg-ub-drk-abrgn " : " bg-ub-cool-grey")}>
-                {this.props.addFolder ? displayTerminal(this.props.addFolder, this.props.openApp) : this.props.screen()}
-            </div>
-        )
-    }
+    );
 }
