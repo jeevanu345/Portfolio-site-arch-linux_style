@@ -1,5 +1,6 @@
 import React, { Component } from 'react';
 import $ from 'jquery';
+import { readPreference, writePreference } from '../../lib/preferences';
 
 export class Trash extends Component {
     constructor() {
@@ -43,7 +44,7 @@ export class Trash extends Component {
 
     componentDidMount() {
         // get user preference from local-storage
-        let wasEmpty = localStorage.getItem("trash-empty");
+        let wasEmpty = readPreference("trash-empty");
         if (wasEmpty !== null && wasEmpty !== undefined) {
             if (wasEmpty === "true") this.setState({ empty: true });
         }
@@ -58,7 +59,7 @@ export class Trash extends Component {
 
     emptyTrash = () => {
         this.setState({ empty: true });
-        localStorage.setItem("trash-empty", true);
+        writePreference("trash-empty", true);
     };
 
     emptyScreen = () => {
@@ -76,7 +77,7 @@ export class Trash extends Component {
                 {
                     this.trashItems.map((item, index) => {
                         return (
-                            <div key={index} tabIndex="1" onFocus={this.focusFile} onBlur={this.focusFile} className="flex flex-col items-center text-sm outline-none w-16 my-2 mx-4">
+                            <div key={index} tabIndex="0" onFocus={this.focusFile} onBlur={this.focusFile} className="flex flex-col items-center text-sm outline-none w-16 my-2 mx-4">
                                 <div className="w-16 h-16 flex items-center justify-center">
                                     <img src={item.icon} alt="Arch Linux File Icons" />
                                 </div>
