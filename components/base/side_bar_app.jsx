@@ -33,6 +33,14 @@ export class SideBarApp extends Component {
         return (
             <div
                 tabIndex="0"
+                role="button"
+                aria-label={this.props.title}
+                onKeyDown={event => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        this.openApp();
+                    }
+                }}
                 onClick={this.openApp}
                 onMouseEnter={() => {
                     this.setState({ showTitle: true });

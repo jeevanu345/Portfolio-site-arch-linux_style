@@ -116,3 +116,5 @@ export default function SequoiaAI({ active }) {
         </div>
     );
 }
+
+export const displaySequoia = () => <SequoiaAI active />;
