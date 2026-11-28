@@ -221,7 +221,6 @@ input[type=range].arch-slider::-webkit-slider-thumb {
 .arch-source-toolbar span { color: var(--arch-muted); }
 .arch-source-links a { display: inline-flex; align-items: center; min-height: 34px; color: var(--arch-accent); }
 .arch-source-links a:hover { text-decoration: underline; text-underline-offset: .2em; }
-.arch-source-workspace iframe { flex: 1; width: 100%; min-height: 0; border: 0; background: #1e1e1e; }
 .arch-app-external { display: flex; flex-direction: column; height: 100%; }
 .arch-app-external a { align-self: flex-start; margin-inline: .85rem; color: var(--arch-accent); }
 .arch-app-external iframe { min-height: 0; flex: 1; width: 100%; }
@@ -245,8 +244,12 @@ input[type=range].arch-slider::-webkit-slider-thumb {
 .arch-chat a { color: var(--arch-accent); text-decoration: underline; }
 .arch-chat button:disabled { opacity: .58; }
 .arch-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
-.arch-source-links button { min-height: 34px; color: var(--arch-accent); }
-.arch-source-links button:hover { text-decoration: underline; text-underline-offset: .2em; }
 .arch-source-preview { flex: 1; min-height: 0; overflow: auto; padding: .75rem; background: #1e1e1e; color: #e6edf3; }
 .arch-source-preview h3 { margin-bottom: .55rem; font-weight: 650; }
 .arch-source-preview pre { white-space: pre; }
+.arch-source-file { padding: .3rem .75rem; background: #1e1e1e; color: #e6edf3; }
+.arch-source-file label { display: flex; width: min(100%, 36rem); align-items: center; gap: .6rem; }
+.arch-source-file select { flex: 1; min-width: 0; padding: .2rem .3rem; border: 1px solid #536e8a; border-radius: .35rem; background: #1d2d44; }
+.arch-source-editor { flex: 1; min-height: 0; background: #1e1e1e; }
+.arch-source-message { flex: 1; padding: .75rem; color: #e6edf3; }
+.arch-source-message a { color: var(--arch-accent); text-decoration: underline; }
