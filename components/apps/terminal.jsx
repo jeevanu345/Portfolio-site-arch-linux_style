@@ -129,4 +129,4 @@ export default function Terminal({ addFolder, openApp, closeApp, active }) {
     );
 }
 
-export const displayTerminal = (addFolder, openApp) => <Terminal addFolder={addFolder} openApp={openApp} active />;
+export const displayTerminal = (addFolder, openApp) => <Terminal addFolder={addFolder} openApp={openApp} closeApp={() => document.getElementById("close-terminal")?.click()} active />;

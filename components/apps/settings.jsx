@@ -1,40 +1,42 @@
 import React from 'react';
-import { wallpapers } from '../../lib/preferences';
+import $ from 'jquery';
 
-export default function Settings({ preferences, update, reset, onDemo }) {
+export function Settings(props) {
+    const wallpapers = {
+        "wall-1": "/images/wallpapers/wall-1.webp",
+        "wall-2": "/images/wallpapers/wall-2.webp",
+        "wall-3": "/images/wallpapers/wall-3.webp",
+        "wall-4": "/images/wallpapers/wall-4.webp",
+        "wall-5": "/images/wallpapers/wall-5.webp",
+        "wall-6": "/images/wallpapers/wall-6.webp",
+        "wall-7": "/images/wallpapers/wall-7.webp",
+        "wall-8": "/images/wallpapers/wall-8.webp",
+    };
+
+    let changeBackgroundImage = (e) => {
+        props.changeBackgroundImage($(e.target).data("path"));
+    }
+
     return (
-        <div className="arch-settings">
-            <div className="arch-settings-options">
-                <label>Desktop environment
-                    <select value={preferences.environment} onChange={event => update('environment', event.target.value)}>
-                        <option value="gnome">GNOME</option><option value="kde">KDE</option>
-                    </select>
-                </label>
-                <label>Motion
-                    <select value={preferences.motion} onChange={event => update('motion', event.target.value)}>
-                        <option value="system">Follow system</option><option value="reduced">Reduced</option>
-                    </select>
-                </label>
+        <div className={"w-full flex-col flex-grow z-20 max-h-full overflow-y-auto windowMainScreen select-none bg-ub-cool-grey"}>
+            <div className=" md:w-2/5 w-2/3 h-1/3 m-auto my-4" style={{ backgroundImage: `url(${wallpapers[props.currBgImgName]})`, backgroundSize: "cover", backgroundRepeat: "no-repeat", backgroundPosition: "center center" }}>
             </div>
-            <h3>Wallpaper</h3>
-            <div className="arch-wallpapers">
-                {Object.entries(wallpapers).map(([id, url], index) => (
-                    <button type="button" key={id} aria-label={`Wallpaper ${index + 1}`}
-                        aria-pressed={preferences.wallpaper === id} onClick={() => update('wallpaper', id)}>
-                        <img src={url} alt="" loading="lazy" />
-                    </button>
-                ))}
-            </div>
-            <h3>Desktop demos</h3>
-            <div className="arch-actions">
-                <button type="button" onClick={() => onDemo('boot')}>Replay boot</button>
-                <button type="button" onClick={() => onDemo('lock')}>Preview lock</button>
-                <button type="button" onClick={() => onDemo('shutdown')}>Preview shutdown</button>
-                <button type="button" onClick={reset}>Restore appearance defaults</button>
+            <div className="flex flex-wrap justify-center items-center border-t border-gray-900">
+                {
+                    Object.keys(wallpapers).map((name, index) => {
+                        return (
+                            <div key={index} tabIndex="1" onFocus={changeBackgroundImage} data-path={name} className={((name === props.currBgImgName) ? " border-yellow-700 " : " border-transparent ") + " md:px-28 md:py-20 md:m-4 m-2 px-14 py-10 outline-none border-4 border-opacity-80"} style={{ backgroundImage: `url(${wallpapers[name]})`, backgroundSize: "cover", backgroundRepeat: "no-repeat", backgroundPosition: "center center" }}></div>
+                        );
+                    })
+                }
             </div>
         </div>
-    );
+    )
 }
 
-export { Settings };
-export const displaySettings = () => <Settings />;
+export default Settings
+
+
+export const displaySettings = () => {
+    return <Settings> </Settings>;
+}
