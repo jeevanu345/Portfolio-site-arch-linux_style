@@ -9,19 +9,29 @@ import { displayAboutJeevanUGowda } from './components/apps/jeevan';
 import { displayTerminalCalc } from './components/apps/calc';
 import { displaySequoia } from './components/apps/sequoia';
 
+import Projects from './components/apps/projects';
+
 const apps = [
     {
-        id: "chrome",
-        title: "Google Chrome",
+        id: 'projects',
+        title: 'Projects',
+        icon: '/themes/Yaru/system/arch_folder.svg',
+        favourite: true,
+        desktop_shortcut: true,
+        screen: Projects,
+    },
+    {
+        id: 'chrome',
+        title: 'Google Chrome',
         icon: '/themes/Yaru/apps/chrome.png',
         disabled: false,
         favourite: true,
-        desktop_shortcut: true,
+        desktop_shortcut: false,
         screen: displayChrome,
     },
     {
-        id: "calc",
-        title: "Calc",
+        id: 'calc',
+        title: 'Calc',
         icon: '/themes/Yaru/apps/calc.png',
         disabled: false,
         favourite: true,
@@ -29,17 +39,17 @@ const apps = [
         screen: displayTerminalCalc,
     },
     {
-        id: "about-jeevan",
-        title: "About Jeevan U",
+        id: 'about-jeevan',
+        title: 'About Jeevan U',
         icon: '/themes/Yaru/system/user-home.png',
         disabled: false,
         favourite: true,
-        desktop_shortcut: true,
+        desktop_shortcut: false,
         screen: displayAboutJeevanUGowda,
     },
     {
-        id: "vscode",
-        title: "Visual Studio Code",
+        id: 'vscode',
+        title: 'Visual Studio Code',
         icon: '/themes/Yaru/apps/vscode.png',
         disabled: false,
         favourite: true,
@@ -47,8 +57,8 @@ const apps = [
         screen: displayVsCode,
     },
     {
-        id: "terminal",
-        title: "Terminal",
+        id: 'terminal',
+        title: 'Terminal',
         icon: '/themes/Yaru/apps/bash.png',
         disabled: false,
         favourite: true,
@@ -56,8 +66,8 @@ const apps = [
         screen: displayTerminal,
     },
     {
-        id: "spotify",
-        title: "Spotify",
+        id: 'spotify',
+        title: 'Spotify',
         icon: '/themes/Yaru/apps/spotify.png',
         disabled: false,
         favourite: true,
@@ -65,8 +75,8 @@ const apps = [
         screen: displaySpotify, // India Top 50 Playlist 😅
     },
     {
-        id: "settings",
-        title: "Settings",
+        id: 'settings',
+        title: 'Settings',
         icon: '/themes/Yaru/apps/gnome-control-center.png',
         disabled: false,
         favourite: true,
@@ -74,17 +84,17 @@ const apps = [
         screen: displaySettings,
     },
     {
-        id: "trash",
-        title: "Trash",
+        id: 'trash',
+        title: 'Trash',
         icon: '/themes/Yaru/system/user-trash-full.png',
         disabled: false,
         favourite: false,
-        desktop_shortcut: true,
+        desktop_shortcut: false,
         screen: displayTrash,
     },
     {
-        id: "gedit",
-        title: "Contact Me",
+        id: 'gedit',
+        title: 'Contact Me',
         icon: '/themes/Yaru/apps/gedit.png',
         disabled: false,
         favourite: false,
@@ -92,19 +102,19 @@ const apps = [
         screen: displayGedit,
     },
     {
-        id: "github",
-        title: "GitHub",
+        id: 'github',
+        title: 'GitHub',
         icon: '/themes/Yaru/apps/github.png',
         disabled: false,
         favourite: false,
         desktop_shortcut: true,
         isExternalApp: true,
-        url: "https://github.com/jeevanu345",
+        url: 'https://github.com/jeevanu345',
         screen: () => {},
     },
     {
-        id: "sequoia",
-        title: "Ask SEQUOIA AI",
+        id: 'sequoia',
+        title: 'Sequoia AI',
         icon: '/themes/Yaru/apps/sequoia.svg',
         disabled: false,
         favourite: false,
@@ -112,16 +122,16 @@ const apps = [
         screen: displaySequoia,
     },
     {
-        id: "portfolio-site",
-        title: "Open my personal portfolio site",
+        id: 'portfolio-site',
+        title: 'Portfolio',
         icon: '/themes/Yaru/apps/chrome.png',
         disabled: false,
         favourite: false,
-        desktop_shortcut: true,
+        desktop_shortcut: false,
         isExternalApp: true,
-        url: "https://jeevanu.com/",
+        url: 'https://jeevanu.com/',
         screen: () => {},
     },
-]
+];
 
 export default apps;
