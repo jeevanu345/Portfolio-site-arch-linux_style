@@ -19,7 +19,18 @@ export default function ArchApp({
             type="button"
             className="shortcut"
             id={(launcher ? 'launcher-' : 'app-') + id}
-            onClick={launch}
+            onClick={(event) => {
+                // Desktop files open on double-click. Touch, keyboard and
+                // launcher activations only need a single action.
+                if (
+                    launcher ||
+                    event.detail === 0 ||
+                    event.nativeEvent.pointerType === 'touch' ||
+                    window.matchMedia('(pointer: coarse)').matches ||
+                    event.detail === 2
+                )
+                    launch();
+            }}
             aria-label={name}
         >
             <img width="42" height="42" src={icon} alt="" />

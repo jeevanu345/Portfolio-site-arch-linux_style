@@ -1,93 +1,118 @@
-import React, { Component } from 'react';
-import { readPreference, writePreference } from '../../lib/preferences';
+import React, { useState } from 'react';
+import { ArrowUpRight, Home, RotateCw, Search } from 'lucide-react';
+import { navigate } from '../../lib/chrome.mjs';
 
-export class Chrome extends Component {
-    constructor() {
-        super();
-        this.home_url = 'https://www.google.com/webhp?igu=1';
-        this.state = {
-            url: 'https://www.google.com/webhp?igu=1',
-            display_url: "https://www.google.com",
+export function Chrome() {
+    const [page, setPage] = useState(null);
+    const [address, setAddress] = useState('');
+    const [query, setQuery] = useState('');
+    const [version, setVersion] = useState(0);
+
+    function home() {
+        setPage(null);
+        setQuery('');
+        setAddress('');
+    }
+
+    function visit(event, input) {
+        event.preventDefault();
+        const url = navigate(input);
+        if (!url) return home();
+        if (url.startsWith('https://www.google.com/search?')) {
+            window.open(url, '_blank', 'noopener,noreferrer');
+            return;
         }
+        setAddress(url);
+        setPage(url);
+        setVersion((n) => n + 1);
     }
 
-    componentDidMount() {
-        let lastVisitedUrl = readPreference("chrome-url");
-        let lastDisplayedUrl = readPreference("chrome-display-url");
-        if (lastVisitedUrl && /^https?:\/\//.test(lastVisitedUrl)) {
-            this.setState({ url: lastVisitedUrl, display_url: lastDisplayedUrl || lastVisitedUrl }, this.refreshChrome);
-        }
-    }
-
-    storeVisitedUrl = (url, display_url) => {
-        writePreference("chrome-url", url);
-        writePreference("chrome-display-url", display_url);
-    }
-
-    refreshChrome = () => {
-        document.getElementById("chrome-screen").src += '';
-    }
-
-    goToHome = () => {
-        this.setState({ url: this.home_url, display_url: "https://www.google.com" });
-        this.refreshChrome();
-    }
-
-    checkKey = (e) => {
-        if (e.key === "Enter") {
-            let url = e.target.value;
-            let display_url = "";
-
-            url = url.trim();
-            if (url.length === 0) return;
-
-            if (url.indexOf("http://") !== 0 && url.indexOf("https://") !== 0) {
-                url = "https://" + url;
-            }
-
-            url = encodeURI(url);
-            display_url = url;
-            if (url.includes("google.com")) { // 😅
-                url = 'https://www.google.com/webhp?igu=1';
-                display_url = "https://www.google.com";
-            }
-            this.setState({ url, display_url: url });
-            this.storeVisitedUrl(url, display_url);
-            document.getElementById("chrome-url-bar").blur();
-        }
-    }
-
-    handleDisplayUrl = (e) => {
-        this.setState({ display_url: e.target.value });
-    }
-
-    displayUrlBar = () => {
-        return (
-            <div className="w-full pt-0.5 pb-1 flex justify-start items-center text-white text-sm border-b border-gray-900">
-                <button type="button" aria-label="Refresh browser" onClick={this.refreshChrome} className=" ml-2 mr-1 flex justify-center items-center rounded-full bg-gray-50 bg-opacity-0 hover:bg-opacity-10">
-                    <img className="w-5" src="/themes/Yaru/status/chrome_refresh.svg" alt="" />
+    return (
+        <div className="arch-app-external chrome">
+            <form
+                className="omnibox"
+                onSubmit={(event) => visit(event, address)}
+            >
+                <button
+                    type="button"
+                    aria-label="Refresh browser"
+                    onClick={() => (page ? setVersion((n) => n + 1) : home())}
+                >
+                    <RotateCw size={17} />
                 </button>
-                <button type="button" aria-label="Browser home" onClick={this.goToHome} className=" mr-2 ml-1 flex justify-center items-center rounded-full bg-gray-50 bg-opacity-0 hover:bg-opacity-10">
-                    <img className="w-5" src="/themes/Yaru/status/chrome_home.svg" alt="" />
+                <button type="button" aria-label="Browser home" onClick={home}>
+                    <Home size={17} />
                 </button>
-                <input aria-label="Website address" onKeyDown={this.checkKey} onChange={this.handleDisplayUrl} value={this.state.display_url} id="chrome-url-bar" className="outline-none bg-ub-grey rounded-full pl-3 py-0.5 mr-3 w-5/6 text-gray-300 focus:text-white" type="url" spellCheck={false} autoComplete="off" />
-            </div>
-        );
-    }
-
-    render() {
-        return (
-            <div className="arch-app-external bg-ub-cool-grey">
-                {this.displayUrlBar()}
-                <a href={this.state.url} target="_blank" rel="noreferrer">Open original ↗</a>
-                <iframe src={this.state.url} className="flex-grow" id="chrome-screen" frameBorder="0" title="Arch Linux Chrome Url"></iframe>
-            </div>
-        )
-    }
+                <input
+                    aria-label="Website address"
+                    placeholder="Search Google or type a URL"
+                    onChange={(e) => setAddress(e.target.value)}
+                    onFocus={(e) => e.target.select()}
+                    value={address}
+                    spellCheck={false}
+                    autoComplete="off"
+                />
+                {page && (
+                    <a
+                        aria-label="Open original in new tab"
+                        href={page}
+                        target="_blank"
+                        rel="noreferrer"
+                    >
+                        <ArrowUpRight size={18} />
+                    </a>
+                )}
+            </form>
+            {page ? (
+                <iframe
+                    key={version}
+                    src={page}
+                    sandbox="allow-scripts allow-forms"
+                    referrerPolicy="no-referrer"
+                    title="Chrome website"
+                />
+            ) : (
+                <section className="new-tab">
+                    <h2 aria-label="Google">
+                        {Array.from('Google', (letter, i) => (
+                            <span
+                                aria-hidden
+                                key={i}
+                                style={{
+                                    color: [
+                                        '#4285f4',
+                                        '#ea4335',
+                                        '#fbbc05',
+                                        '#4285f4',
+                                        '#34a853',
+                                        '#ea4335',
+                                    ][i],
+                                }}
+                            >
+                                {letter}
+                            </span>
+                        ))}
+                    </h2>
+                    <form
+                        role="search"
+                        onSubmit={(event) => visit(event, query)}
+                    >
+                        <button type="submit" aria-label="Search">
+                            <Search size={20} />
+                        </button>
+                        <input
+                            type="search"
+                            aria-label="Search Google"
+                            placeholder="Search Google or type a URL"
+                            autoComplete="off"
+                            value={query}
+                            onChange={(e) => setQuery(e.target.value)}
+                        />
+                    </form>
+                </section>
+            )}
+        </div>
+    );
 }
-
-export default Chrome
-
-export const displayChrome = () => {
-    return <Chrome> </Chrome>;
-}
+export default Chrome;
+export const displayChrome = () => <Chrome />;

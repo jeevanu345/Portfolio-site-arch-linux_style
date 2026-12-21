@@ -51,18 +51,6 @@ function About() {
             />
             <h2>Jeevan U</h2>
             <p>Software engineer in Bengaluru, India</p>
-            <h3>Experience</h3>
-            <p>
-                Software Development Engineer Intern at{' '}
-                <a
-                    href="https://www.brillio.com/"
-                    target="_blank"
-                    rel="noreferrer"
-                >
-                    Brillio
-                </a>
-                , working on AI platforms.
-            </p>
             <h3>Outside of code</h3>
             <p>
                 I sing, play guitar and enjoy football. I speak Kannada, English
@@ -75,19 +63,35 @@ function About() {
 }
 function Education() {
     return (
-        <section className="bio">
-            <h2>Education</h2>
-            <h3>B.M.S. College of Engineering, VTU</h3>
-            <p>Bengaluru · 2022–2026</p>
-            <p>
-                Bachelor of Engineering in Information Science &amp; Engineering
-            </p>
-            <h3>Class XII</h3>
-            <p>Karnataka State Board · 2022</p>
-            <h3>Class X</h3>
-            <p>CBSE · 2020</p>
-        </section>
-    );
+        <>
+            <div className=" font-medium relative text-2xl mt-2 md:mt-4 mb-4">
+                Education
+                <div className="absolute pt-px bg-white mt-px top-full w-full">
+                    <div className="bg-white absolute rounded-full p-0.5 md:p-1 top-0 transform -translate-y-1/2 left-full"></div>
+                    <div className="bg-white absolute rounded-full p-0.5 md:p-1 top-0 transform -translate-y-1/2 right-full"></div>
+                </div>
+            </div>
+            <ul className=" w-10/12  mt-4 ml-4 px-0 md:px-1">
+                <li className="list-disc">
+                    <div className=" text-lg md:text-xl text-left font-bold leading-tight">
+                        B.M.S College of Engineering, VTU – Bengaluru
+                    </div>
+                    <div className=" text-sm text-gray-400 mt-0.5">Aug 2022 - Jun 2026</div>
+                    <div className=" text-sm md:text-base">Bachelor of Engineering in Information Science & Engineering</div>
+                </li>
+                <li className="list-disc mt-5">
+                    <div className=" text-lg md:text-xl text-left font-bold leading-tight">
+                        12th Grade (Karnataka State Board)
+                    </div>
+                </li>
+                <li className="list-disc mt-5">
+                    <div className=" text-lg md:text-xl text-left font-bold leading-tight">
+                        10th Grade (CBSE Board)
+                    </div>
+                </li>
+            </ul>
+        </>
+    )
 }
 function Skills() {
     return (

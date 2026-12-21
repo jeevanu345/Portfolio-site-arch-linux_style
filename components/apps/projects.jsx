@@ -4,18 +4,21 @@ import projects from '../../data/projects.json';
 const archive = [
     {
         title: 'CalorieFit',
+        art: 'apple',
         tagline:
             'A calorie tracking and nutrition app built with Node.js, Express, and PostgreSQL.',
         github_url: 'https://github.com/jeevanu345/CalorieFit',
     },
     {
         title: 'macOS Automation Tool',
+        art: 'files',
         tagline:
             'An Automator workflow that runs repetitive file tasks on a schedule.',
         github_url: 'https://github.com/jeevanu345/macos-backup-automation',
     },
     {
         title: 'ML-based Stock Price Predictor',
+        art: 'chart',
         tagline:
             'A Streamlit prototype that forecasts stock prices using scikit-learn.',
         github_url:
@@ -26,6 +29,7 @@ const archive = [
 function Project({ project }) {
     return (
         <article className="arch-project">
+            <img src={`/images/projects/${project.art}.png`} width="72" height="57" alt="" />
             {project.category && <span>{project.category}</span>}
             <h3>{project.title}</h3>
             <p>{project.tagline}</p>

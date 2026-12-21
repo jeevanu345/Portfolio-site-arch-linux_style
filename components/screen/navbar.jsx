@@ -14,11 +14,6 @@ export default function Navbar({ lockScreen, shutDown, showApps }) {
             }}
         >
             <button onClick={showApps}>
-                <img
-                    src="/themes/Yaru/status/arch_logo.svg"
-                    width="20"
-                    alt=""
-                />
                 Activities
             </button>
             <Clock />

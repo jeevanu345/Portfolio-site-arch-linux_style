@@ -4,7 +4,6 @@ import BackgroundImage from '../util components/background-image';
 import SideBar from './side_bar';
 import KdePanel from './kde_panel';
 import Navbar from './navbar';
-import Welcome from './welcome';
 import apps from '../../apps.config';
 import Window from '../base/window';
 import ArchApp from '../base/arch_app';
@@ -50,7 +49,6 @@ export default function Desktop({
     const [minimized, setMinimized] = useState({});
     const [overlap, setOverlap] = useState({});
     const [launcher, setLauncher] = useState(false);
-    const [welcome, setWelcome] = useState(true);
     const [reveal, setReveal] = useState(false);
     const [folders, setFolders] = useState(() =>
         readList('new_folders').filter(
@@ -184,21 +182,6 @@ export default function Desktop({
                 <KdePanel {...panel} shutDown={shutDown} />
             )}
             <div className="desktop-area" data-context="desktop-area">
-                {!current &&
-                    !launcher &&
-                    (welcome ? (
-                        <Welcome
-                            openApp={openApp}
-                            dismiss={() => setWelcome(false)}
-                        />
-                    ) : (
-                        <button
-                            className="show-welcome"
-                            onClick={() => setWelcome(true)}
-                        >
-                            Show welcome
-                        </button>
-                    ))}
                 <div className="shortcuts">
                     {apps
                         .filter((app) => app.desktop_shortcut)
