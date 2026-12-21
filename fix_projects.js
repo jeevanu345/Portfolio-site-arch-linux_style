@@ -43,7 +43,7 @@ const newProjectList = `    const project_list = [
         {
             name: "MacOS Automation Tool",
             date: "2024",
-            link: "https://github.com/jeevanu345/MacOS-Automation-tool-",
+            link: "https://github.com/jeevanu345/macos-backup-automation",
             description: [
                 "A powerful Automator-based application that runs on a schedule to handle repetitive file tasks automatically."
             ],
@@ -61,7 +61,7 @@ const newProjectList = `    const project_list = [
         {
             name: "Music Recommendation Chatbot",
             date: "2024",
-            link: "https://github.com/jeevanu345/Music--Recommendation-using-chatbot",
+            link: "https://github.com/jeevanu345/music-recommendation-chatbot",
             description: [
                 "An intelligent music recommendation system powered by AI that provides personalized song suggestions through a conversational chatbot interface."
             ],
@@ -77,9 +77,9 @@ const newProjectList = `    const project_list = [
             domains: ["react.js", "typescript", "tailwindcss"]
         },
         {
-            name: "Aislewing: NFC-Based Smart Retail System",
+            name: "TapCart: NFC-Based Smart Retail System",
             date: "2023",
-            link: "https://github.com/jeevanu345/Aislewing",
+            link: "https://github.com/jeevanu345/TapCart",
             description: [
                 "Designed an IoT-integrated retail platform enabling 'tap-to-shop' purchases and real-time inventory sync across devices.",
                 "Research Paper: Proposed secure NFC-based merchant payment architecture for contactless transactions without extra hardware."

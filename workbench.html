@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <link rel="icon" href="/themes/Yaru/apps/vscode.png" />
+        <title>Portfolio source · Code OSS</title>
+        <style>
+            html,
+            body,
+            #workbench {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                overflow: hidden;
+                background: #1f1f1f;
+                color: #ddd;
+            }
+            #loading {
+                position: fixed;
+                inset: 0;
+                display: grid;
+                place-content: center;
+                font: 14px system-ui;
+                pointer-events: none;
+            }
+        </style>
+    </head>
+    <body>
+        <main id="workbench"></main>
+        <div id="loading" role="status">Opening VS Code…</div>
+        <script type="module" src="/src/workbench.js"></script>
+    </body>
+</html>

@@ -31,3 +31,15 @@ test('GitHub paths encode filename characters and identify text files', async ()
     assert.equal(canPreview('components/util components/clock.jsx'), true);
     assert.equal(canPreview('public/images/logos/logo.png'), false);
 });
+
+test('offline Explorer listings include each entry file and current project files', async () => {
+    const { readFile } = await import('node:fs/promises');
+    const tree = JSON.parse(await readFile(new URL('../data/source-files.json', import.meta.url)));
+    for (const repo of ['regular', 'linux']) {
+        assert.ok(tree[repo].includes(sourceWorkspace(repo).file));
+        assert.ok(tree[repo].includes('data/projects.json'));
+        assert.ok(!tree[repo].some(file => /(^|\/)\.env($|\.)/.test(file)));
+    }
+    assert.ok(tree.regular.includes('components/Desk.tsx'));
+    assert.ok(tree.linux.includes('src/workbench.js'));
+});

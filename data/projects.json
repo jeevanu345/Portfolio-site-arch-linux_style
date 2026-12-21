@@ -1,11 +1,11 @@
 [
   {
-    "title": "raftkv",
-    "tagline": "A Raft-replicated key-value store written in Rust, with Redis-compatible wire protocol and gRPC peer-to-peer transport. Pure state machine consensus core with deterministic simulator.",
+    "title": "RaftKV",
+    "tagline": "A distributed key-value store in Rust. Write a key and watch three nodes agree on the change using Raft.",
     "year": 2026,
     "badges": ["Rust", "gRPC", "Redis", "Docker", "Kubernetes", "Helm"],
     "github_url": "https://github.com/jeevanu345/raftkv",
-    "demo_url": "",
+    "demo_url": "https://raftkv.app",
     "stars": 0,
     "priority": 10,
     "category": "Systems Project",
@@ -45,14 +45,14 @@
   },
   {
     "title": "TapCart",
-    "tagline": "An NFC-oriented retail prototype for product lookup, checkout, store inventory, and order management.",
+    "tagline": "Tap an NFC tag to reserve a specific item and check out on your phone. Store staff can track stock, payments and returns.",
     "year": 2024,
-    "badges": ["Next.js", "TypeScript", "PostgreSQL", "NFC"],
+    "badges": ["React", "TypeScript", "Express", "PostgreSQL", "NFC"],
     "github_url": "https://github.com/jeevanu345/TapCart",
     "demo_url": "",
     "stars": 0,
     "priority": 8,
-    "category": "Retail prototype",
+    "category": "Retail software",
     "slug": "tapcart",
     "caseStudy": {
       "problem": "Customers need a quick path from a physical product to checkout, while stores need a way to keep inventory and orders organized.",
@@ -61,8 +61,8 @@
         "Store inventory and orders",
         "Admin store approval"
       ],
-      "evidence": "The public repository documents separate customer, store, and admin flows, with PostgreSQL setup and CSV product import.",
-      "tradeoff": "The prototype separates workflows by role so each surface can focus on its own tasks. Local setup requires database configuration, and SMS verification requires a provider."
+      "evidence": "The repository includes a simulated store, checkout screenshots and protocol tests for inventory and payment handling.",
+      "tradeoff": "Reserving an individual item protects it from a second sale. The store also needs to release reservations when shoppers abandon checkout."
     }
   },
   {
@@ -95,7 +95,7 @@
       "Supabase",
       "Netlify"
     ],
-    "github_url": "https://github.com/jeevanu345/instant-canteen",
+    "github_url": "https://github.com/jeevanu345/Canteen-Management-Application",
     "demo_url": "",
     "stars": 0,
     "priority": 6,
@@ -112,7 +112,7 @@
       "Spotify API",
       "YouTube Music API"
     ],
-    "github_url": "https://github.com/jeevanu345/ai-music-recommendation",
+    "github_url": "https://github.com/jeevanu345/music-recommendation-chatbot",
     "demo_url": "",
     "stars": 0,
     "priority": 5,
@@ -123,7 +123,7 @@
     "tagline": "Visualization tool to compare genome sequences of COVID-19 variants and visualize protein structure mutations via ChimeraX with phylogenetic analysis.",
     "year": 2024,
     "badges": ["Python", "Biopython", "ChimeraX", "Matplotlib"],
-    "github_url": "https://github.com/jeevanu345/covid-genome-viz",
+    "github_url": "https://github.com/jeevanu345/Covid-19-Genome-Mutation-Analysis",
     "demo_url": "",
     "stars": 0,
     "priority": 4,

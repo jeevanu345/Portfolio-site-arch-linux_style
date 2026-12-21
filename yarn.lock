@@ -2,6 +2,251 @@
 # yarn lockfile v1
 
 
+"@codingame/monaco-vscode-api@41.0.0":
+  version "41.0.0"
+  resolved "https://registry.npmjs.org/@codingame/monaco-vscode-api/-/monaco-vscode-api-41.0.0.tgz"
+  integrity sha512-DBYwLSnQ+nFcTEFRXEJRHQ9zwAUMSd9gImtLluDpIRzIPhp0MHgx3BYtyWFfMJmfhFIzaZjQ4RvAI7i58z3Q6g==
+  dependencies:
+    "@codingame/monaco-vscode-base-service-override" "41.0.0"
+    "@codingame/monaco-vscode-environment-service-override" "41.0.0"
+    "@codingame/monaco-vscode-extensions-service-override" "41.0.0"
+    "@codingame/monaco-vscode-files-service-override" "41.0.0"
+    "@codingame/monaco-vscode-host-service-override" "41.0.0"
+    "@codingame/monaco-vscode-layout-service-override" "41.0.0"
+    "@codingame/monaco-vscode-quickaccess-service-override" "41.0.0"
+    "@vscode/diff" "0.0.2-154"
+    "@vscode/iconv-lite-umd" "0.7.1"
+    dompurify "3.4.17"
+    jschardet "3.1.4"
+    marked "14.0.0"
+
+"@codingame/monaco-vscode-base-service-override@41.0.0":
+  version "41.0.0"
+  resolved "https://registry.npmjs.org/@codingame/monaco-vscode-base-service-override/-/monaco-vscode-base-service-override-41.0.0.tgz"
+  integrity sha512-FL26dnGrKBGH3K2Vhjpc79+qA6wggcgqLlIImb+TQmcL4jSDNwEJKXTANxeJZyn4+luDAckDp7glAw2M6cLX5g==
+  dependencies:
+    "@codingame/monaco-vscode-api" "41.0.0"
+
+"@codingame/monaco-vscode-bulk-edit-service-override@41.0.0":
+  version "41.0.0"
+  resolved "https://registry.npmjs.org/@codingame/monaco-vscode-bulk-edit-service-override/-/monaco-vscode-bulk-edit-service-override-41.0.0.tgz"
+  integrity sha512-Qtzs74vWmgOzHWA7JgQuj1RV3ThJtaJyJ4PJE7HFjDpwBUzsVmbO0t7ShCEwZPFBkCz3XvD03SMFOKhjgffCcA==
+  dependencies:
+    "@codingame/monaco-vscode-api" "41.0.0"
+
+"@codingame/monaco-vscode-configuration-service-override@41.0.0":
+  version "41.0.0"
+  resolved "https://registry.npmjs.org/@codingame/monaco-vscode-configuration-service-override/-/monaco-vscode-configuration-service-override-41.0.0.tgz"
+  integrity sha512-ayZmYmQtpNF4NKZvSKL7OuB3OrVJS2Ql4hYCP48wDTGTZOcft/mX8DNV2YmbNx0Dqtnk9sLxkyxlJD9wZiGRbQ==
+  dependencies:
+    "@codingame/monaco-vscode-api" "41.0.0"
+    "@codingame/monaco-vscode-files-service-override" "41.0.0"
+
+"@codingame/monaco-vscode-css-default-extension@41.0.0":
+  version "41.0.0"
+  resolved "https://registry.npmjs.org/@codingame/monaco-vscode-css-default-extension/-/monaco-vscode-css-default-extension-41.0.0.tgz"
+  integrity sha512-T5W6cKPiZpXluONi6mWJv417aTG5+ZhDCzwt/6COjcxm14EHPfEJeWCOoBV5mx0UzADYtYZMXivdgFz68vJlVw==
+  dependencies:
+    "@codingame/monaco-vscode-api" "41.0.0"
+
+"@codingame/monaco-vscode-environment-service-override@41.0.0":
+  version "41.0.0"
+  resolved "https://registry.npmjs.org/@codingame/monaco-vscode-environment-service-override/-/monaco-vscode-environment-service-override-41.0.0.tgz"
+  integrity sha512-Jr5x63yKEwi5vJMxtzU3quMaZJNtRY5wo75+W8Okp4KpJgBMNHkCViNn5oBbbWGu12Zg0G2YzsSkS8qbG4H6YA==
+  dependencies:
+    "@codingame/monaco-vscode-api" "41.0.0"
+
+"@codingame/monaco-vscode-explorer-service-override@41.0.0":
+  version "41.0.0"
+  resolved "https://registry.npmjs.org/@codingame/monaco-vscode-explorer-service-override/-/monaco-vscode-explorer-service-override-41.0.0.tgz"
+  integrity sha512-2HHI/af/e+U/zKaCmnX8Qn1VciOgPrdd73mgdNCDk9I5D6Lo7ydE1HfGIMHE7g/ZSxK5tUWXr1fI/jfdjRaSBA==
+  dependencies:
+    "@codingame/monaco-vscode-api" "41.0.0"
+
+"@codingame/monaco-vscode-extensions-service-override@41.0.0":
+  version "41.0.0"
+  resolved "https://registry.npmjs.org/@codingame/monaco-vscode-extensions-service-override/-/monaco-vscode-extensions-service-override-41.0.0.tgz"
+  integrity sha512-1fhK063cTPg4II1yyeWBBZBePQmuvtCe2mhRXRP8pqeQiEyOCmdHjmpPo4NmSqCG7rww+EmaqEoF9KvLFOIWFA==
+  dependencies:
+    "@codingame/monaco-vscode-api" "41.0.0"
+    "@codingame/monaco-vscode-files-service-override" "41.0.0"
+
+"@codingame/monaco-vscode-files-service-override@41.0.0":
+  version "41.0.0"
+  resolved "https://registry.npmjs.org/@codingame/monaco-vscode-files-service-override/-/monaco-vscode-files-service-override-41.0.0.tgz"
+  integrity sha512-0Vh7+M0I2rvURE+GfWEbqUePffwaog4ILiLa6oB/TSdEndpGec/NzjMB/gYCwlVx1NrMQxmJKSQozsA5cl8zpw==
+  dependencies:
+    "@codingame/monaco-vscode-api" "41.0.0"
+
+"@codingame/monaco-vscode-host-service-override@41.0.0":
+  version "41.0.0"
+  resolved "https://registry.npmjs.org/@codingame/monaco-vscode-host-service-override/-/monaco-vscode-host-service-override-41.0.0.tgz"
+  integrity sha512-8/eGIiMNC5FrNZmCS4V6sX5gdkKoQKXBxKbmWaVj6uT7UY8oP1iwv0HFuXHbQ1Oy8uhCvOBUdDmG0O/+3HjOZg==
+  dependencies:
+    "@codingame/monaco-vscode-api" "41.0.0"
+
+"@codingame/monaco-vscode-html-default-extension@41.0.0":
+  version "41.0.0"
+  resolved "https://registry.npmjs.org/@codingame/monaco-vscode-html-default-extension/-/monaco-vscode-html-default-extension-41.0.0.tgz"
+  integrity sha512-YgRzsg/yhiW8WNSgQSM8FmBXDF8vXq1iUHb+tKuKFIs0/dzXB+pf6UmQlj7mdVtaIFhoZwzW6SwQDuhg3nxAJQ==
+  dependencies:
+    "@codingame/monaco-vscode-api" "41.0.0"
+
+"@codingame/monaco-vscode-javascript-default-extension@41.0.0":
+  version "41.0.0"
+  resolved "https://registry.npmjs.org/@codingame/monaco-vscode-javascript-default-extension/-/monaco-vscode-javascript-default-extension-41.0.0.tgz"
+  integrity sha512-OrF8esLp6v8WT53Rzg0L1wBhDJSbBujhbOcZtbhbT3BeJfukLtJlig/oDcDGB8G3d2qxwsu/h4wRVCZNPG7zwA==
+  dependencies:
+    "@codingame/monaco-vscode-api" "41.0.0"
+
+"@codingame/monaco-vscode-json-default-extension@41.0.0":
+  version "41.0.0"
+  resolved "https://registry.npmjs.org/@codingame/monaco-vscode-json-default-extension/-/monaco-vscode-json-default-extension-41.0.0.tgz"
+  integrity sha512-jLoQJ9ONsGxW8uUrPdg+qCIQB4EaJHo4fs+hlQhTrNiExKd97WLJAtD+I1eCLTKqk8IidJ6fTWd4/zwZKGfivg==
+  dependencies:
+    "@codingame/monaco-vscode-api" "41.0.0"
+
+"@codingame/monaco-vscode-katex-common@41.0.0":
+  version "41.0.0"
+  resolved "https://registry.npmjs.org/@codingame/monaco-vscode-katex-common/-/monaco-vscode-katex-common-41.0.0.tgz"
+  integrity sha512-OltZHHxX5/ENNl4IqyhTInxnO/JCTS4BW2Adu4Te16S+easCwSD5CgJz4AHj1zoUCU2Q2flDMbn7aZPODJ3Ohg==
+  dependencies:
+    "@codingame/monaco-vscode-api" "41.0.0"
+    katex "0.16.47"
+    marked "14.0.0"
+
+"@codingame/monaco-vscode-keybindings-service-override@41.0.0":
+  version "41.0.0"
+  resolved "https://registry.npmjs.org/@codingame/monaco-vscode-keybindings-service-override/-/monaco-vscode-keybindings-service-override-41.0.0.tgz"
+  integrity sha512-14wfphQovXeKm2vr6+CUu0kqTqLK/RDgjGnOw76DnVZ2l2ao6DzD2qVQzZaoVPzinMPhXJDIK2tzv6vaJ+nh/Q==
+  dependencies:
+    "@codingame/monaco-vscode-api" "41.0.0"
+    "@codingame/monaco-vscode-files-service-override" "41.0.0"
+
+"@codingame/monaco-vscode-languages-service-override@41.0.0":
+  version "41.0.0"
+  resolved "https://registry.npmjs.org/@codingame/monaco-vscode-languages-service-override/-/monaco-vscode-languages-service-override-41.0.0.tgz"
+  integrity sha512-9HantEG00x305wXQJzNBIxTKfWmmk1HUuVRCd9yENxIJQycZUKHQeBfgQm+ugTT6UR0SRQuLkq1WIFistepdag==
+  dependencies:
+    "@codingame/monaco-vscode-api" "41.0.0"
+    "@codingame/monaco-vscode-files-service-override" "41.0.0"
+
+"@codingame/monaco-vscode-layout-service-override@41.0.0":
+  version "41.0.0"
+  resolved "https://registry.npmjs.org/@codingame/monaco-vscode-layout-service-override/-/monaco-vscode-layout-service-override-41.0.0.tgz"
+  integrity sha512-AH8kTG8Q2DOTdmzkxQCa/SZBekS5n2sC/yFvZPJQiD6l0rccqaet8IrG/uxpATDU7EMw2bYmVMMgbTF9y5qrHw==
+  dependencies:
+    "@codingame/monaco-vscode-api" "41.0.0"
+
+"@codingame/monaco-vscode-markdown-basics-default-extension@41.0.0":
+  version "41.0.0"
+  resolved "https://registry.npmjs.org/@codingame/monaco-vscode-markdown-basics-default-extension/-/monaco-vscode-markdown-basics-default-extension-41.0.0.tgz"
+  integrity sha512-sorV+Kr/ehUUNY0us7CfJO6IxiAeU4vO+pXIJAI6H/GOiZaJZUzbp0x+0QFCn3lkPqStgtzDqysL9C+GeY3NKw==
+  dependencies:
+    "@codingame/monaco-vscode-api" "41.0.0"
+
+"@codingame/monaco-vscode-model-service-override@41.0.0":
+  version "41.0.0"
+  resolved "https://registry.npmjs.org/@codingame/monaco-vscode-model-service-override/-/monaco-vscode-model-service-override-41.0.0.tgz"
+  integrity sha512-WlsFdf6wSRF/x/MvM69fhZZGbLl+ObiBCfw+WbmYvmOLFmX3GiLl0zdXYUc/6A7TF7R6O4Nfa4OeKDVO+ue/ug==
+  dependencies:
+    "@codingame/monaco-vscode-api" "41.0.0"
+
+"@codingame/monaco-vscode-quickaccess-service-override@41.0.0":
+  version "41.0.0"
+  resolved "https://registry.npmjs.org/@codingame/monaco-vscode-quickaccess-service-override/-/monaco-vscode-quickaccess-service-override-41.0.0.tgz"
+  integrity sha512-oz3ssN7gTGcltsciuit2s+70YmFoLReszLFHTApcPzQ0xcnzj62jAQVcQxqMsQMNdnb7FEiasOjK/+2dfKn/eg==
+  dependencies:
+    "@codingame/monaco-vscode-api" "41.0.0"
+
+"@codingame/monaco-vscode-search-service-override@41.0.0":
+  version "41.0.0"
+  resolved "https://registry.npmjs.org/@codingame/monaco-vscode-search-service-override/-/monaco-vscode-search-service-override-41.0.0.tgz"
+  integrity sha512-IMAo+mU3GDCzqKREZBgS09Nr5/UL+j+IVAHIeC9WGosBlNlU+KODjSUb74Nl8hEmOtFOJxRJttVXjFU49YR2Lg==
+  dependencies:
+    "@codingame/monaco-vscode-api" "41.0.0"
+
+"@codingame/monaco-vscode-textmate-service-override@41.0.0":
+  version "41.0.0"
+  resolved "https://registry.npmjs.org/@codingame/monaco-vscode-textmate-service-override/-/monaco-vscode-textmate-service-override-41.0.0.tgz"
+  integrity sha512-HW02MxJiWQI9BcoAqWGr5KHvhBrt7XFWpGwU9UJVMkBVlxq/+bhyHgY7Vp8i5++GXha+b6n5sAIJVf6Ev7ewww==
+  dependencies:
+    "@codingame/monaco-vscode-api" "41.0.0"
+    "@codingame/monaco-vscode-files-service-override" "41.0.0"
+
+"@codingame/monaco-vscode-theme-defaults-default-extension@41.0.0":
+  version "41.0.0"
+  resolved "https://registry.npmjs.org/@codingame/monaco-vscode-theme-defaults-default-extension/-/monaco-vscode-theme-defaults-default-extension-41.0.0.tgz"
+  integrity sha512-Oxcsps9jy/X+KrbHWQNHkIc1nRdtT1aW79CVSY73zcMVZRPGNrCUTFOYJVy/03bM+g1vjcneBxjdpuUsCxIx0Q==
+  dependencies:
+    "@codingame/monaco-vscode-api" "41.0.0"
+
+"@codingame/monaco-vscode-theme-service-override@41.0.0":
+  version "41.0.0"
+  resolved "https://registry.npmjs.org/@codingame/monaco-vscode-theme-service-override/-/monaco-vscode-theme-service-override-41.0.0.tgz"
+  integrity sha512-7/wz9uVFglIR84fOAT1UYv8lHzO2+YqhOLtij/VtR4wPomcJ34+l+8YGH4Lep8JbeJE3H2fV7Gf+7m4RHDQ9sQ==
+  dependencies:
+    "@codingame/monaco-vscode-api" "41.0.0"
+    "@codingame/monaco-vscode-files-service-override" "41.0.0"
+
+"@codingame/monaco-vscode-theme-seti-default-extension@41.0.0":
+  version "41.0.0"
+  resolved "https://registry.npmjs.org/@codingame/monaco-vscode-theme-seti-default-extension/-/monaco-vscode-theme-seti-default-extension-41.0.0.tgz"
+  integrity sha512-mozJgF/vD0DCTUwdyHuqymWN2K/+OZJWPivMjoLLfm2zLZ5K3ehOK4xRi4ibv/1SbpXs8zxkLSXgJcWmJQ/n4A==
+  dependencies:
+    "@codingame/monaco-vscode-api" "41.0.0"
+
+"@codingame/monaco-vscode-typescript-basics-default-extension@41.0.0":
+  version "41.0.0"
+  resolved "https://registry.npmjs.org/@codingame/monaco-vscode-typescript-basics-default-extension/-/monaco-vscode-typescript-basics-default-extension-41.0.0.tgz"
+  integrity sha512-TNit/pZy/rXnk/LRDEGxJ7cn7e9Ex18tgE46mvJMETrI8rTOjuyLwZlg2pb1/qGIkbMYnXQcON86YPe/LgYITg==
+  dependencies:
+    "@codingame/monaco-vscode-api" "41.0.0"
+
+"@codingame/monaco-vscode-view-banner-service-override@41.0.0":
+  version "41.0.0"
+  resolved "https://registry.npmjs.org/@codingame/monaco-vscode-view-banner-service-override/-/monaco-vscode-view-banner-service-override-41.0.0.tgz"
+  integrity sha512-Wy8P4AmVeEoOzBL6mTvF+pW+elUvOkegEv5cjy2qWhs/Z2PuyNVK9AbAxo62o1IufGpD5lZwUs4g6Mz033xSxA==
+  dependencies:
+    "@codingame/monaco-vscode-api" "41.0.0"
+
+"@codingame/monaco-vscode-view-common-service-override@41.0.0":
+  version "41.0.0"
+  resolved "https://registry.npmjs.org/@codingame/monaco-vscode-view-common-service-override/-/monaco-vscode-view-common-service-override-41.0.0.tgz"
+  integrity sha512-y9AcmXSjY7NQSGfcYrXeTROBW3weug55L0ZQ6LkHYHqOKiAHHfstdFDxxAkVMGwpip+7Vi+xwhd10SrewzWrzw==
+  dependencies:
+    "@codingame/monaco-vscode-api" "41.0.0"
+    "@codingame/monaco-vscode-bulk-edit-service-override" "41.0.0"
+
+"@codingame/monaco-vscode-view-status-bar-service-override@41.0.0":
+  version "41.0.0"
+  resolved "https://registry.npmjs.org/@codingame/monaco-vscode-view-status-bar-service-override/-/monaco-vscode-view-status-bar-service-override-41.0.0.tgz"
+  integrity sha512-Z8U+qFvSxN/Sotr5kEuSCUSWZuDsR8YxPjjzWnLTObolf/gEoDR9DywrKfupPS56cQxvsQSreP+j+L1JhgxLqg==
+  dependencies:
+    "@codingame/monaco-vscode-api" "41.0.0"
+
+"@codingame/monaco-vscode-view-title-bar-service-override@41.0.0":
+  version "41.0.0"
+  resolved "https://registry.npmjs.org/@codingame/monaco-vscode-view-title-bar-service-override/-/monaco-vscode-view-title-bar-service-override-41.0.0.tgz"
+  integrity sha512-76pTfz4oDiQUZxmLXNtQtAa0Iuq72Mw0EiVAFGxbdCiDnkL42yNF+Dlo3vE1kc4qAsuPELWK2RiLA7Mi0ENKrA==
+  dependencies:
+    "@codingame/monaco-vscode-api" "41.0.0"
+
+"@codingame/monaco-vscode-workbench-service-override@41.0.0":
+  version "41.0.0"
+  resolved "https://registry.npmjs.org/@codingame/monaco-vscode-workbench-service-override/-/monaco-vscode-workbench-service-override-41.0.0.tgz"
+  integrity sha512-TfiDeliLguIGq/K/mdEuRRzzJ1d9RAF6bDe0MmFOYQ199jRtPpzH80HwOtX2BaU2vpfNO1jeN5zDoWjHrQkCJQ==
+  dependencies:
+    "@codingame/monaco-vscode-api" "41.0.0"
+    "@codingame/monaco-vscode-environment-service-override" "41.0.0"
+    "@codingame/monaco-vscode-katex-common" "41.0.0"
+    "@codingame/monaco-vscode-keybindings-service-override" "41.0.0"
+    "@codingame/monaco-vscode-quickaccess-service-override" "41.0.0"
+    "@codingame/monaco-vscode-view-banner-service-override" "41.0.0"
+    "@codingame/monaco-vscode-view-common-service-override" "41.0.0"
+    "@codingame/monaco-vscode-view-status-bar-service-override" "41.0.0"
+    "@codingame/monaco-vscode-view-title-bar-service-override" "41.0.0"
+
 "@emailjs/browser@^3.10.0":
   version "3.10.0"
   resolved "https://registry.npmjs.org/@emailjs/browser/-/browser-3.10.0.tgz"
@@ -59,6 +304,16 @@
   version "0.0.2-145"
   resolved "https://registry.npmjs.org/@vscode/diff/-/diff-0.0.2-145.tgz"
   integrity sha512-atPcmNrAU4B8OsbrmqYlHbZREt//m8z52o400YA8uuvq3Be5wnmIhLoLqhMum7Jv7kRC0FE+m3WAUbaZF681wg==
+
+"@vscode/diff@0.0.2-154":
+  version "0.0.2-154"
+  resolved "https://registry.npmjs.org/@vscode/diff/-/diff-0.0.2-154.tgz"
+  integrity sha512-jP325CWXSEbXOT9PLZ546xamxw7/SDj+a+pwCBE5xCrP35tjkXsPHYp/WMT8q9XEsvohVM6zV2+RMKIWOCS8qg==
+
+"@vscode/iconv-lite-umd@0.7.1":
+  version "0.7.1"
+  resolved "https://registry.npmjs.org/@vscode/iconv-lite-umd/-/iconv-lite-umd-0.7.1.tgz"
+  integrity sha512-tK6k0DXFHW7q5+GGuGZO+phpAqpxO4WXl+BLc/8/uOk3RsM2ssAL3CQUQDb1TGfwltjsauhN6S4ghYZzs4sPFw==
 
 accepts@^2.0.0:
   version "2.0.0"
@@ -204,6 +459,11 @@ color-name@^1.1.4:
   version "1.1.4"
   resolved "https://registry.npmjs.org/color-name/-/color-name-1.1.4.tgz"
   integrity sha512-dOy+3AuW3a2wNbZHIuMZpTcgjGuLU/uBL/ubcZF9OXbDo8ff4O8yVp5Bf0efS8uEoYo5q4Fx7dY9OgQGXgAsQA==
+
+commander@^8.3.0:
+  version "8.3.0"
+  resolved "https://registry.npmjs.org/commander/-/commander-8.3.0.tgz"
+  integrity sha512-OkTL9umf+He2DZkUq8f8J9of7yL6RJKI24dVITBmNfZBmri9zYZQrKkuXiKhyfPSu8tUhnVBB1iKXevvnlR4Ww==
 
 content-disposition@^1.0.0:
   version "1.1.0"
@@ -590,6 +850,18 @@ jquery@^3.6.3:
   version "4.0.0"
   resolved "https://registry.npmjs.org/js-tokens/-/js-tokens-4.0.0.tgz"
   integrity sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==
+
+jschardet@3.1.4:
+  version "3.1.4"
+  resolved "https://registry.npmjs.org/jschardet/-/jschardet-3.1.4.tgz"
+  integrity sha512-/kmVISmrwVwtyYU40iQUOp3SUPk2dhNCMsZBQX0R1/jZ8maaXJ/oZIzUOiyOqcgtLnETFKYChbJ5iDC/eWmFHg==
+
+katex@0.16.47:
+  version "0.16.47"
+  resolved "https://registry.npmjs.org/katex/-/katex-0.16.47.tgz"
+  integrity sha512-Eeo8Ys1doU1z+x8AZsPpQu+p/QcZBI5PeOo7QGQdy2x2m0MU/hYagBbGOmXwr5KVbEfVuWv9LpnQWeehogurjg==
+  dependencies:
+    commander "^8.3.0"
 
 lightningcss-darwin-arm64@1.32.0:
   version "1.32.0"

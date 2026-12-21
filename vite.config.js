@@ -3,6 +3,11 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
     plugins: [react()],
+    build: {
+        target: 'esnext',
+        rolldownOptions: { input: ['index.html', 'workbench.html'] },
+    },
+    worker: {format:'es'},
     server: {
         proxy: {
             '/api/chat': {
