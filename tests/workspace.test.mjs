@@ -41,3 +41,21 @@ test('the editor uses the available desktop and restores within small screens', 
   assert.ok(editor.width > 850 && editor.x + editor.width <= desktop.width);
   assert.deepEqual(startWindow('projects',{width:375,height:660}),{x:0,y:0,width:375,height:660});
 });
+
+test('Chrome starts fresh and distinguishes searches from web addresses', async () => {
+  const { navigate } = await import('../lib/chrome.mjs');
+  assert.equal(navigate('www.googlechrome.com'), null);
+  assert.equal(navigate('https://www.google.com/'), null);
+  assert.equal(navigate('  '), null);
+  assert.equal(navigate('raftkv.app'), 'https://raftkv.app/');
+  assert.equal(navigate('Rust & C++'), 'https://www.google.com/search?q=Rust%20%26%20C%2B%2B');
+  assert.match(navigate('javascript:alert(0)'), /^https:\/\/www.google.com\/search/);
+  assert.ok(navigate('https://example.com/google.com').includes('example.com'));
+});
+
+test('the desktop bio focuses on education and personal projects', async () => {
+  const {readFile} = await import('node:fs/promises');
+  const bio = await readFile(new URL('../components/apps/jeevan.jsx', import.meta.url),'utf8');
+  assert.doesNotMatch(bio, /<h3>Experience|\bintern(ship)?\b|employment/i);
+  assert.match(bio, /Education/);
+});

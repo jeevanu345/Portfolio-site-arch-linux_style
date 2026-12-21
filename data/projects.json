@@ -1,5 +1,6 @@
 [
   {
+    "art": "raft",
     "title": "RaftKV",
     "tagline": "A distributed key-value store in Rust. Write a key and watch three nodes agree on the change using Raft.",
     "year": 2026,
@@ -22,6 +23,7 @@
     }
   },
   {
+    "art": "repair",
     "title": "Code-Repair-Agent with Execution-Grounded RL",
     "tagline": "Trains an LLM agent to resolve real GitHub issues from SWE-bench using GRPO. Reward comes from running the project's actual test suite inside ephemeral Docker sandboxes.",
     "year": 2026,
@@ -44,6 +46,7 @@
     }
   },
   {
+    "art": "cart",
     "title": "TapCart",
     "tagline": "Tap an NFC tag to reserve a specific item and check out on your phone. Store staff can track stock, payments and returns.",
     "year": 2024,
@@ -66,6 +69,7 @@
     }
   },
   {
+    "art": "book",
     "title": "NCERT RAG Bot: AI-Powered NCERT Tutor",
     "tagline": "An intelligent AI tutor using RAG pipeline for conversational Q&A from NCERT Class 10 PDFs with local LLM integration, smart text chunking, vector search, and memory-based context retention.",
     "year": 2025,
@@ -84,6 +88,7 @@
     "category": "AI/ML Project"
   },
   {
+    "art": "bowl",
     "title": "Instant Canteen: Smart Campus Food Ordering",
     "tagline": "Full-stack web app streamlining campus canteen operations with pre-order meals, instant UPI-based QR payments, real-time vendor dashboard for menu management and order tracking.",
     "year": 2025,
@@ -102,6 +107,7 @@
     "category": "Web Project"
   },
   {
+    "art": "music",
     "title": "AI-Based Music Recommendation System",
     "tagline": "Python-based GUI app that recommends songs using ChatGPT with Spotify and YouTube Music API integrations for real-time mood-based suggestions.",
     "year": 2024,
@@ -119,6 +125,7 @@
     "category": "AI/ML Project"
   },
   {
+    "art": "genome",
     "title": "COVID-19 Genome Mutation Visualization Tool",
     "tagline": "Visualization tool to compare genome sequences of COVID-19 variants and visualize protein structure mutations via ChimeraX with phylogenetic analysis.",
     "year": 2024,

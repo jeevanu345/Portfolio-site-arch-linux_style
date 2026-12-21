@@ -13,20 +13,12 @@ import Projects from './components/apps/projects';
 
 const apps = [
     {
-        id: 'projects',
-        title: 'Projects',
-        icon: '/themes/Yaru/system/arch_folder.svg',
-        favourite: true,
-        desktop_shortcut: true,
-        screen: Projects,
-    },
-    {
         id: 'chrome',
         title: 'Google Chrome',
         icon: '/themes/Yaru/apps/chrome.png',
         disabled: false,
         favourite: true,
-        desktop_shortcut: false,
+        desktop_shortcut: true,
         screen: displayChrome,
     },
     {
@@ -44,7 +36,7 @@ const apps = [
         icon: '/themes/Yaru/system/user-home.png',
         disabled: false,
         favourite: true,
-        desktop_shortcut: false,
+        desktop_shortcut: true,
         screen: displayAboutJeevanUGowda,
     },
     {
@@ -84,12 +76,20 @@ const apps = [
         screen: displaySettings,
     },
     {
+        id: 'projects',
+        title: 'Projects',
+        icon: '/themes/Yaru/system/arch_folder.svg',
+        favourite: true,
+        desktop_shortcut: true,
+        screen: Projects,
+    },
+    {
         id: 'trash',
         title: 'Trash',
         icon: '/themes/Yaru/system/user-trash-full.png',
         disabled: false,
         favourite: false,
-        desktop_shortcut: false,
+        desktop_shortcut: true,
         screen: displayTrash,
     },
     {
@@ -127,7 +127,7 @@ const apps = [
         icon: '/themes/Yaru/apps/chrome.png',
         disabled: false,
         favourite: false,
-        desktop_shortcut: false,
+        desktop_shortcut: true,
         isExternalApp: true,
         url: 'https://jeevanu.com/',
         screen: () => {},
