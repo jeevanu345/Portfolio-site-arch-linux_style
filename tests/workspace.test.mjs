@@ -18,10 +18,15 @@ test('snap halves cover the available desktop even with an odd width', () => {
     { x: 0, y: 0, width: 1000, height: 700 });
 });
 
-test('the live cluster and TapCart repository are available without network data', async () => {
+test('RaftKV and the TapCart repository are available without network data', async () => {
   const {readFile} = await import('node:fs/promises');
   const projects = JSON.parse(await readFile(new URL('../data/projects.json', import.meta.url)));
-  assert.equal(projects.find(p => p.slug === 'raftkv').demo_url, 'https://raftkv.app');
+  const raft = projects.find(p => p.slug === 'raftkv');
+  assert.equal(raft.title, 'RaftKV');
+  assert.equal(raft.github_url, 'https://github.com/jeevanu345/raftkv');
+  assert.equal(raft.caseStudy, undefined);
+  assert.doesNotMatch(raft.tagline, /write|node|replica|consensus|server/i);
+  assert.equal(raft.demo_url, 'https://raftkv.app');
   assert.equal(projects.find(p => p.slug === 'tapcart').github_url, 'https://github.com/jeevanu345/TapCart');
 });
 

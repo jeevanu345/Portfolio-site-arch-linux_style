@@ -44,7 +44,7 @@ function Project({ project }) {
                         Live demo ↗
                     </a>
                 )}
-                {project.slug && (
+                {project.caseStudy && project.slug && (
                     <a
                         target="_blank"
                         rel="noreferrer"

@@ -4,7 +4,7 @@ import { readPreference, writePreference } from '../../lib/preferences';
 const historyKey = 'portfolio-sequoia-v2';
 const maxLength = 4000;
 const maxMessages = 20;
-const prompts = ['What has Jeevan built?', 'How does TapCart work?', 'What is raftkv?'];
+const prompts = ['What has Jeevan built?', 'How does TapCart work?', 'Where can I find RaftKV?'];
 
 function readHistory() {
     try {

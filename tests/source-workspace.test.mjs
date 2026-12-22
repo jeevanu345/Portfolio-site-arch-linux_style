@@ -43,3 +43,11 @@ test('offline Explorer listings include each entry file and current project file
     assert.ok(tree.regular.includes('components/Desk.tsx'));
     assert.ok(tree.linux.includes('src/workbench.js'));
 });
+
+test('legacy project notes stay on GitHub instead of appearing in the portfolio', async () => {
+    const { canPreview } = await import('../lib/source-workspace.mjs');
+    assert.equal(canPreview('source.md'), false);
+    assert.equal(canPreview('fix_projects.js'), false);
+    assert.equal(canPreview('README.md'), true);
+    assert.equal(canPreview('data/projects.json'), true);
+});
