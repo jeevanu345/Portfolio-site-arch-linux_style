@@ -123,7 +123,6 @@ export default class Arch extends Component {
                 />
                 <BootingScreen
                     phase={this.state.phase}
-                    wallpaper={wallpapers[this.state.bg_image_name]}
                     session={this.state.desktopEnvironment}
                     turnOn={this.turnOn}
                 />

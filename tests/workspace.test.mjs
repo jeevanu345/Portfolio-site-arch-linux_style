@@ -77,9 +77,9 @@ test('Arch startup spends exactly five seconds on splash and automatic login', a
   const { bootStep } = await import('../lib/launch.mjs');
   assert.deepEqual(bootStep(0), { phase: 'splash', remaining: 2600 });
   assert.deepEqual(bootStep(2599), { phase: 'splash', remaining: 1 });
-  assert.deepEqual(bootStep(2600), { phase: 'login', remaining: 2400 });
-  assert.deepEqual(bootStep(4100), { phase: 'login', remaining: 900 });
-  assert.deepEqual(bootStep(4999), { phase: 'login', remaining: 1 });
+  assert.deepEqual(bootStep(2600), { phase: 'login', remaining: 1350 });
+  assert.deepEqual(bootStep(4100), { phase: 'reveal', remaining: 900 });
+  assert.deepEqual(bootStep(4999), { phase: 'reveal', remaining: 1 });
   for (const time of [5000, 5100, 12000]) {
     assert.deepEqual(bootStep(time), { phase: 'desktop', remaining: 0 });
   }
@@ -97,4 +97,19 @@ test('repeat visits boot again, app links stay instant and saved session control
   saved['shut-down'] = 'true';
   assert.equal(initialSession('', read), 'off');
   assert.equal(initialSession('?app=vscode&repo=regular', read), 'desktop');
+});
+
+test('desktop reveal stays inside the five second startup', async () => {
+  const { bootStep } = await import('../lib/launch.mjs');
+  assert.deepEqual(bootStep(3949), { phase: 'login', remaining: 1 });
+  assert.deepEqual(bootStep(3950), { phase: 'reveal', remaining: 1050 });
+});
+
+test('Chrome embeds Google queries and keeps other sites unchanged', async () => {
+  const { navigate, frameUrl } = await import('../lib/chrome.mjs');
+  const search = new URL(frameUrl(navigate('Rust & C++')));
+  assert.equal(search.searchParams.get('igu'), '1');
+  assert.equal(search.searchParams.get('q'), 'Rust & C++');
+  assert.equal(frameUrl(navigate('example.com')), 'https://example.com/');
+  assert.equal(frameUrl('https://example.org/search?q=1'), 'https://example.org/search?q=1');
 });
