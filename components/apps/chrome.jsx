@@ -1,14 +1,25 @@
 import Reader from './reader';
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Home, RotateCw, Search, Plus, Mic, Sparkles, Newspaper, BookOpen, FolderOpen } from 'lucide-react';
-import { searchTerm, startSearch } from '../../lib/chrome.mjs';
+import { searchTerm, startSearch, searchSource, sources, withSource } from '../../lib/chrome.mjs';
 
 export function Chrome({ openApp }) {
     const [entries, setEntries] = useState([null]);
     const [index, setIndex] = useState(0);
     const page = entries[index];
     const term = searchTerm(page);
-    const news = term && new URL(page).searchParams.get('tbm') === 'nws';
+    const [google, setGoogle] = useState(false);
+    const [selected, setSelected] = useState(null);
+    const cache = useRef(new Map());
+    const source = term ? searchSource(page) : selected || (google ? 'google' : 'wiki');
+    useEffect(() => {
+        const controller = new AbortController();
+        fetch('/api/reader?capabilities=1', { signal: controller.signal })
+            .then(response => response.json())
+            .then(data => setGoogle(data.google === true))
+            .catch(() => { if (!controller.signal.aborted) setGoogle(false); });
+        return () => controller.abort();
+    }, []);
     const title = !page ? 'New Tab' : term || new URL(page).hostname;
     const [address, setAddress] = useState('');
     const [version, setVersion] = useState(0);
@@ -22,6 +33,7 @@ export function Chrome({ openApp }) {
     }
 
     function visit(url) {
+        if (url) cache.current.delete(url);
         if (page === url) return show(index, page);
         setEntries([...entries.slice(0, index + 1), url]);
         show(index + 1, url);
@@ -29,7 +41,7 @@ export function Chrome({ openApp }) {
 
     function submit(event, input) {
         event.preventDefault();
-        if (input.trim()) visit(startSearch(input, false));
+        if (input.trim()) visit(startSearch(input, source));
     }
 
     return (
@@ -49,7 +61,7 @@ export function Chrome({ openApp }) {
                     onClick={() => show(index + 1, entries[index + 1])}>
                     <ArrowRight size={17} />
                 </button>
-                <button type="button" aria-label="Refresh browser" onClick={() => show(index, page)}>
+                <button type="button" aria-label="Refresh browser" onClick={() => visit(page)}>
                     <RotateCw size={17} />
                 </button>
                 <button type="button" aria-label="Browser home" onClick={() => visit(null)}>
@@ -57,7 +69,7 @@ export function Chrome({ openApp }) {
                 </button>
                 <input
                     aria-label="Website address"
-                    placeholder="Search Wikipedia or type a URL"
+                    placeholder={`Search ${sources[source]} or type a URL`}
                     onChange={(e) => setAddress(e.target.value)}
                     onFocus={(e) => e.target.select()}
                     value={address}
@@ -66,13 +78,10 @@ export function Chrome({ openApp }) {
                 />
             </form>
             {term ? (
-                <Reader key={version} term={term} visit={visit} news={news}
-                    selectNews={next => {
-                        if (next === news) return;
-                        const url = new URL(page);
-                        if (next) url.searchParams.set('tbm', 'nws');
-                        else url.searchParams.delete('tbm');
-                        visit(url.href);
+                <Reader key={version} term={term} visit={visit} source={source}
+                    google={google} cache={cache.current} page={page}
+                    selectSource={next => {
+                        if (next !== source) visit(withSource(page, next));
                     }} />
             ) : page ? (
                 <>
@@ -89,15 +98,14 @@ export function Chrome({ openApp }) {
                     />
                 </>
             ) : (
-                <StartPage visit={visit} openApp={openApp} />
+                <StartPage visit={visit} openApp={openApp} source={source} select={setSelected} google={google} />
             )}
         </div>
     );
 }
 
-function StartPage({ visit, openApp }) {
+function StartPage({ visit, openApp, source, select, google }) {
     const [query, setQuery] = useState('');
-    const [news, setNews] = useState(false);
     const [message, setMessage] = useState('');
     const input = useRef(null);
     const file = useRef(null);
@@ -141,15 +149,15 @@ function StartPage({ visit, openApp }) {
                 src="https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png" />
             <form role="search" onSubmit={event => {
                 event.preventDefault();
-                if (query.trim()) visit(startSearch(query, news));
+                if (query.trim()) visit(startSearch(query, source));
                 else input.current.focus();
             }}>
                 <button type="button" title="Import first line of a text file" aria-label="Import search text" onClick={() => file.current.click()}>
                     <Plus size={20} />
                 </button>
                 <input ref={file} hidden type="file" accept=".txt,.md" onChange={readText} />
-                <input type="search" ref={input} aria-label={news ? 'Search Google News' : 'Search Wikipedia'}
-                    placeholder={news ? 'Search Google News' : 'Search or type a URL'}
+                <input type="search" ref={input} aria-label={`Search ${sources[source]}`}
+                    placeholder={source === 'wiki' ? 'Search or type a URL' : `Search ${sources[source]}`}
                     autoComplete="off" maxLength={256} value={query}
                     onChange={event => { setQuery(event.target.value); setMessage(''); }} />
                 {Recognition && <button type="button" aria-label="Voice search" onClick={dictate}><Mic size={19} /></button>}
@@ -159,10 +167,13 @@ function StartPage({ visit, openApp }) {
                 </button>
             </form>
             <div className="search-actions">
-                <button aria-pressed={!news} onClick={() => { setNews(false); input.current.focus(); }}>
+                {google && <button aria-pressed={source === 'google'} onClick={() => { select('google'); input.current.focus(); }}>
+                    <Search size={16} /> Google
+                </button>}
+                <button aria-pressed={source === 'wiki'} onClick={() => { select('wiki'); input.current.focus(); }}>
                     <BookOpen size={16} /> Wikipedia
                 </button>
-                <button aria-pressed={news} onClick={() => { setNews(true); input.current.focus(); }}>
+                <button aria-pressed={source === 'news'} onClick={() => { select('news'); input.current.focus(); }}>
                     <Newspaper size={16} /> Google News
                 </button>
                 <button onClick={() => openApp('projects')}><FolderOpen size={16} /> Projects</button>

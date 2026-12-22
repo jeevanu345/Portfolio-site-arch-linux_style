@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { sources } from '../../lib/chrome.mjs';
 
 function articles({ pages }) {
     return pages.map(item => ({
@@ -18,42 +19,65 @@ function headlines({ feed }) {
     })).filter(item => item.title && item.url?.startsWith('https://news.google.com/'));
 }
 
-export default function Reader({ term, visit, news, selectNews }) {
-    const [results, setResults] = useState(null);
+const parse = { wiki: articles, news: headlines, google: data => data.results };
+
+export default function Reader({ term, visit, source, selectSource, google, cache, page }) {
+    const [results, setResults] = useState(() => cache.get(page) || null);
     const [attempt, retry] = useState(0);
-    const source = news ? 'Google News' : 'Wikipedia';
+    const [error, setError] = useState('');
     useEffect(() => {
-        if (term.length > 256) return;
+        if (term.length > 256 || cache.has(page)) return;
         const controller = new AbortController();
-        const params = new URLSearchParams({ q: term, source: news ? 'news' : 'wiki' });
-        fetch('/api/reader?' + params, { signal: controller.signal, cache: 'no-store' })
-            .then(response => response.json())
-            .then(news ? headlines : articles)
-            .then(setResults)
-            .catch(() => { if (!controller.signal.aborted) setResults(false); });
+        const params = new URLSearchParams({ q: term, source });
+        async function load() {
+            const response = await fetch('/api/reader?' + params, {
+                signal: controller.signal, cache: 'no-store',
+            });
+            if (response.status === 429) return setError('Search limit reached. Try again later.');
+            if (response.status === 503 && source === 'google') {
+                return setError('Google web search is unavailable. Choose Wikipedia or Google News above.');
+            }
+            if (!response.ok) throw new Error();
+            const items = parse[source](await response.json());
+            if (!Array.isArray(items)) throw new Error();
+            if (controller.signal.aborted) return;
+            // Only the current tab retains results, so Back costs no extra query.
+            if (cache.size >= 12) cache.delete(cache.keys().next().value);
+            cache.set(page, items);
+            setResults(items);
+        }
+        load().catch(() => {
+            if (!controller.signal.aborted) setError(sources[source] + ' is unavailable.');
+        });
         return () => controller.abort();
-    }, [term, news, attempt]);
+    }, [term, source, attempt, cache, page]);
 
     return (
         <section className="reader" aria-label="Search results">
             <h2>{term}</h2>
             <div className="reader-sources">
-                <button aria-pressed={!news} onClick={() => selectNews(false)}>Wikipedia</button>
-                <button aria-pressed={news} onClick={() => selectNews(true)}>Google News</button>
+                {Object.entries(sources).map(([id, label]) =>
+                    id !== 'google' || google || source === id ? (
+                        <button key={id} aria-pressed={source === id} onClick={() => selectSource(id)}>
+                            {label}
+                        </button>
+                    ) : null
+                )}
             </div>
             <div role="status">
                 {term.length > 256 ? 'Try a shorter search.' :
-                    results === null ? 'Loading ' + source + '…' :
-                    results === false ? <>{source} is unavailable. <button onClick={() => {
-                        setResults(null);
+                    error ? <>{error} <button onClick={() => {
+                        setError('');
                         retry(n => n + 1);
                     }}>Retry</button></> :
+                    !results ? 'Loading ' + sources[source] + '…' :
                     !results.length ? 'No matches. Try another term or source.' : null}
             </div>
-            {results && results.map(item => (
+            {results?.map(item => (
                 <article key={item.url}>
+                    {source === 'google' && <small>{new URL(item.url).hostname}</small>}
                     <button onClick={() => visit(item.url)}>{item.title}</button>
-                    <p>{item.detail}</p>
+                    {item.detail && <p>{item.detail}</p>}
                 </article>
             ))}
         </section>
