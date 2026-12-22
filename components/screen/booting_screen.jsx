@@ -5,7 +5,7 @@ import Status from '../util components/status';
 // Official light wordmark from https://archlinux.org/art/
 const logo = '/images/logos/archlinux.svg';
 
-export default function BootingScreen({ phase, wallpaper, session, turnOn }) {
+export default function BootingScreen({ phase, session, turnOn }) {
     if (phase === 'desktop' || phase === 'locked') return null;
     if (phase === 'off') {
         return (
@@ -18,14 +18,10 @@ export default function BootingScreen({ phase, wallpaper, session, turnOn }) {
         );
     }
 
-    const login = phase === 'login';
+    const login = phase !== 'splash';
     return (
         <div className="boot boot-start" data-phase={phase}>
-            <div
-                className="boot-wallpaper"
-                aria-hidden="true"
-                style={{ backgroundImage: `url("${wallpaper}")` }}
-            />
+            <div className="boot-wallpaper" aria-hidden="true" />
             <img className="boot-logo" src={logo} alt="Arch Linux" />
             <div className="boot-panel linux-nav" aria-hidden="true">
                 <Clock />

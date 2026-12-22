@@ -1089,10 +1089,10 @@ input[type='range'].arch-slider::-webkit-slider-thumb {
     }
 }
 /* Keep the desktop loaded behind startup, but out of the keyboard tab order. */
-.boot ~ .window-parent {
+.boot:not([data-phase='reveal']) ~ .window-parent {
     visibility: hidden;
 }
-.boot ~ .window-parent :is(.dock, .shortcut, .dusk i) {
+.boot:not([data-phase='reveal']) ~ .window-parent :is(.dock, .shortcut, .dusk i) {
     animation-play-state: paused;
 }
 .boot {
@@ -1159,10 +1159,8 @@ input[type='range'].arch-slider::-webkit-slider-thumb {
 }
 .boot-wallpaper {
     position: absolute;
-    inset: -64px;
-    background-size: cover;
-    background-position: center;
-    filter: blur(32px) brightness(0.45) saturate(0.68);
+    inset: 0;
+    backdrop-filter: blur(32px) brightness(0.45) saturate(0.68);
 }
 .boot-panel {
     padding-inline: 12px;
@@ -1200,28 +1198,70 @@ input[type='range'].arch-slider::-webkit-slider-thumb {
     font-size: clamp(21px, 3.2vh, 26px);
     line-height: 1.25;
 }
-.boot[data-phase='login'] :is(.boot-panel, .boot-user, .boot-wallpaper) {
+.boot-start:not([data-phase='splash']) :is(.boot-panel, .boot-user, .boot-wallpaper) {
     opacity: 1;
     visibility: visible;
     animation: session-fade 340ms var(--ease-out);
 }
-.boot[data-phase='login'] .boot-logo {
+.boot-start[data-phase='login'] .boot-wallpaper {
+    animation: dim-login 340ms ease-out;
+}
+@keyframes dim-login {
+    from { background-color: #08090b; }
+    to { background-color: transparent; }
+}
+.boot-start:not([data-phase='splash']) .boot-logo {
     top: calc(100% - clamp(32px, 8vh, 86px));
     width: min(134px, 34vw, 33vh);
     transform: translate(-50%, -50%);
     animation: session-fade 380ms var(--ease-out);
 }
-.boot[data-phase='login'] .boot-status {
+.boot-start:not([data-phase='splash']) .boot-status {
     top: calc(50% + min(102px, 22vh));
     animation: session-fade 380ms var(--ease-out);
 }
-.boot[data-phase='login'] .boot-spinner {
+.boot-start:not([data-phase='splash']) .boot-spinner {
     width: 18px;
+}
+/* Keep the actual wallpaper in place as the login glass clears. */
+.boot-start:not([data-phase='splash']) ~ .window-parent .wallpaper {
+    visibility: visible;
+}
+.boot-start:not([data-phase='splash']) {
+    background: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .boot.boot-start[data-phase='reveal'] > :not(.boot-wallpaper) {
+        animation: session-fade 240ms ease-in reverse forwards;
+    }
+    .boot.boot-start[data-phase='reveal'] .boot-wallpaper {
+        animation: clear-glass 920ms ease-in-out forwards;
+    }
+    .boot[data-phase='reveal'] ~ .window-parent :is(.linux-nav, .kde-panel) {
+        animation: session-fade 360ms 480ms ease-out backwards;
+    }
+    .boot[data-phase='reveal'] ~ .window-parent .dock {
+        animation-delay: 480ms;
+    }
+    .boot[data-phase='reveal'] ~ .window-parent .shortcut {
+        animation-delay: 510ms;
+    }
+    .boot[data-phase='reveal'] ~ .window-parent .shortcut:nth-child(n+2) {
+        animation-delay: 570ms;
+    }
+    .boot[data-phase='reveal'] ~ .window-parent .shortcut:nth-child(n+3) {
+        animation-delay: 620ms;
+    }
+}
+@keyframes clear-glass {
+    from { backdrop-filter: blur(32px) brightness(0.45) saturate(0.68); }
+    to { backdrop-filter: blur(0) brightness(1) saturate(1); }
 }
 @keyframes session-fade {
     from { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
+    .boot[data-phase='reveal'] ~ .window-parent { visibility: hidden; }
     .boot-spinner { display: none; }
     .boot[data-phase='splash'] .boot-status .sr-only {
         position: static;
@@ -1386,7 +1426,7 @@ input[type='range'].arch-slider::-webkit-slider-thumb {
     padding-right: 0.08em;
 }
 .chrome .new-tab form {
-    width: min(530px, 78vw);
+    width: min(530px, 90%);
     box-shadow: 0 1px 6px #20212447;
     border-radius: 32px;
     gap: 6px;
@@ -1680,4 +1720,57 @@ input[type='range'].arch-slider::-webkit-slider-thumb {
     .code-strip button:not(.desktop-select) {
         padding-inline: 5px;
     }
+}
+
+.chrome-tabs {
+    background: #202124;
+    padding: 6px 8px 0;
+}
+.chrome-tab {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: min(230px, 76%);
+    padding: 8px 14px;
+    border-radius: 12px 12px 0 0;
+    background: #35363a;
+    font-size: 13px;
+}
+.chrome-tab span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.chrome button:disabled {
+    opacity: .4;
+    pointer-events: none;
+}
+.chrome-notice, .chrome-notice a {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.chrome-notice {
+    justify-content: flex-end;
+    padding: 6px 10px;
+    color: #dadce0;
+    font-size: 12px;
+}
+.chrome .chrome-notice a {
+    color: #aecbfa;
+    margin: 0;
+}
+.chrome-notice a:hover {
+    text-decoration: underline;
+}
+.chrome iframe {
+    background: white;
+}
+.chrome .new-tab {
+    grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 480px) {
+    .chrome .omnibox { padding-inline: 4px; gap: 0; }
+    .chrome .omnibox button { width: 30px; }
+    .chrome .omnibox input { font-size: 13px; padding-inline: 10px; }
 }
