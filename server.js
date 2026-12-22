@@ -5,6 +5,8 @@ const app = express();
 const port = process.env.PORT || 3000;
 const chatOrigin = process.env.PORTFOLIO_CHAT_ORIGIN || 'https://jeevanu.com';
 
+app.get('/api/reader', require('./api/reader'));
+
 app.post('/api/chat', express.json({ limit: '400kb' }), async (req, res) => {
     try {
         const upstream = await fetch(new URL('/api/chat', chatOrigin), {

@@ -140,7 +140,7 @@ export default function Window({
                             setMax(!max);
                     }}
                 >
-                    <span>{title}</span>
+                    <span>{id === "gedit" ? "Write — Thunderbird" : title}</span>
                     <div>
                         <button
                             aria-label="Minimize"

@@ -95,7 +95,7 @@ const apps = [
     {
         id: 'gedit',
         title: 'Contact Me',
-        icon: '/themes/Yaru/apps/gedit.png',
+        icon: '/themes/Yaru/apps/mail.svg',
         disabled: false,
         favourite: false,
         desktop_shortcut: true,
