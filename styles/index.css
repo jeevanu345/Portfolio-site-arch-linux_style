@@ -335,20 +335,6 @@ input[type='range'].arch-slider::-webkit-slider-thumb {
     background: #1e1e1e;
     color: #e6edf3;
 }
-.arch-source-file label {
-    display: flex;
-    width: min(100%, 36rem);
-    align-items: center;
-    gap: 0.6rem;
-}
-.arch-source-file select {
-    flex: 1;
-    min-width: 0;
-    padding: 0.2rem 0.3rem;
-    border: 1px solid #536e8a;
-    border-radius: 0.35rem;
-    background: #1d2d44;
-}
 .arch-source-editor {
     flex: 1;
     min-height: 0;
@@ -787,6 +773,7 @@ input[type='range'].arch-slider::-webkit-slider-thumb {
     pointer-events: none;
 }
 .arch-source-workspace {
+    container-type: inline-size;
     min-height: 0;
     background: #1e1e1e;
 }
@@ -809,7 +796,6 @@ input[type='range'].arch-slider::-webkit-slider-thumb {
     white-space: nowrap;
     scrollbar-width: thin;
 }
-.code-strip select,
 .code-strip button,
 .code-strip a {
     color: #ededed;
@@ -817,7 +803,7 @@ input[type='range'].arch-slider::-webkit-slider-thumb {
     border-radius: 5px;
     padding: 5px 8px;
 }
-.code-strip span {
+.code-strip > span {
     color: #bcbcbc;
     margin-right: auto;
 }
@@ -1075,12 +1061,11 @@ input[type='range'].arch-slider::-webkit-slider-thumb {
         justify-content: space-between;
         padding: 5px;
     }
-    .code-strip span {
+    .code-strip > span,
+    .code-strip a span {
         display: none;
     }
-    .code-strip select {
-        max-width: 38vw;
-    }
+
     .code-strip > * {
         font-size: 12px;
     }
@@ -1182,19 +1167,12 @@ input[type='range'].arch-slider::-webkit-slider-thumb {
         flex-wrap: nowrap;
         gap: 2px;
     }
-    .code-strip select {
-        width: min(36vw, 160px);
-    }
+
     .code-strip a {
         padding: 7px;
     }
-    .code-strip button {
+    .code-strip button:not(.desktop-select) {
         margin-right: auto;
-    }
-}
-@media (max-width: 350px) {
-    .code-strip select {
-        width: 29vw;
     }
 }
 .arch-source-file {
@@ -1204,11 +1182,7 @@ input[type='range'].arch-slider::-webkit-slider-thumb {
     gap: 0.5rem;
     font-size: 14px;
 }
-.arch-source-file label {
-    flex: 1;
-    min-width: 130px;
-}
-.arch-source-file button {
+.arch-source-file > button {
     color: var(--arch-accent);
     padding: 0.38rem;
 }
@@ -1334,5 +1308,270 @@ input[type='range'].arch-slider::-webkit-slider-thumb {
     .shortcuts .shortcut img {
         width: 28px;
         height: 28px;
+    }
+}
+
+/* Desktop popup menus are portalled above draggable windows and the lock screen. */
+.desktop-select,
+.code-strip .desktop-select,
+.file-picker {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 8px;
+    padding: 5px 9px;
+    border: 1px solid #55555b;
+    border-radius: 4px;
+    background: #343437;
+    color: #f1f1f1;
+    font:
+        13px/1.4 system-ui,
+        sans-serif;
+    transition:
+        border-color 0.15s,
+        background-color 0.15s;
+}
+.desktop-select span,
+.file-picker input {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left;
+}
+.desktop-select svg,
+.desktop-option svg,
+.file-picker svg {
+    flex: none;
+}
+.desktop-select:hover,
+.file-picker:hover {
+    background: #3d3d41;
+}
+.desktop-select[aria-expanded='true'],
+.file-picker:focus-within,
+.desktop-select:focus-visible {
+    border-color: #68baff;
+    outline: 1px solid #68baff;
+    outline-offset: -1px;
+}
+.menu-chevron {
+    transition: transform 0.16s ease-out;
+}
+[aria-expanded='true'] > .menu-chevron {
+    transform: rotate(180deg);
+}
+#arch-linux-lock-screen .desktop-select {
+    min-width: 165px;
+    min-height: 39px;
+    background: #242932ed;
+    border-color: #ffffff4d;
+    border-radius: 7px;
+    font-size: 14px;
+}
+.desktop-options {
+    z-index: 150;
+    padding: 4px;
+    width: max(224px, var(--button-width, 0px));
+    max-width: calc(100vw - 16px);
+    --anchor-max-height: min(22rem, 55dvh);
+    overflow: auto;
+    overscroll-behavior: contain;
+    color: #e9e9ed;
+    font:
+        13px/1.4 system-ui,
+        sans-serif;
+    background: #252526;
+    border: 1px solid #505054;
+    border-radius: 6px;
+    box-shadow:
+        0 6px 20px #0006,
+        0 1px 4px #0004;
+    outline: none;
+    scrollbar-width: thin;
+    scrollbar-color: #606065 transparent;
+}
+.desktop-option {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 7px 10px;
+    min-height: 34px;
+    border-radius: 3px;
+    user-select: none;
+    cursor: pointer;
+}
+.desktop-option > svg:first-child {
+    color: #9ed7ff;
+}
+.desktop-option .selected-mark {
+    visibility: hidden;
+    margin-left: auto;
+}
+.desktop-option[data-selected] .selected-mark {
+    visibility: visible;
+}
+.desktop-option[data-selected] {
+    background: #30445a;
+    color: #fff;
+}
+.desktop-option[data-focus] {
+    background: #07578c;
+    color: white;
+}
+.desktop-option[data-focus] svg {
+    color: white;
+}
+.session-options {
+    background: #222831;
+    border-color: #ffffff38;
+    border-radius: 9px;
+    font-size: 14px;
+}
+.session-options .desktop-option {
+    min-height: 40px;
+    border-radius: 5px;
+}
+.session-options .desktop-option[data-focus] {
+    background: #3478b0;
+}
+.file-picker {
+    flex: 1;
+    min-width: 120px;
+    padding: 0 0 0 9px;
+}
+.file-picker input {
+    outline: none !important;
+    background: none;
+    color: inherit;
+    border: none;
+    padding: 6px 0;
+}
+.file-picker input::placeholder {
+    color: #c3c3c3;
+}
+.file-picker button {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    min-height: 31px;
+}
+.file-options {
+    max-height: var(--anchor-max-height);
+    scroll-padding-block: 12px;
+    width: clamp(min(86vw, 420px), var(--input-width, 0px), 660px);
+    font:
+        13px/1.45 ui-monospace,
+        monospace;
+}
+.file-options .desktop-option > span {
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+.file-options .file-folder {
+    color: #b9bdca;
+}
+@media (max-width: 620px) {
+    .file-options .desktop-option > span {
+        display: flex;
+        flex-direction: column-reverse;
+        gap: 1px;
+    }
+    .file-options .file-folder {
+        font-size: 12px;
+    }
+}
+.file-options [data-focus] .file-folder {
+    color: #d7eeff;
+}
+.file-options p {
+    padding: 12px;
+    color: #d6d6d6;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .desktop-options {
+        animation: menu-arrive 0.14s ease-out;
+    }
+    @keyframes menu-arrive {
+        from {
+            opacity: 0;
+            translate: 0 -3px;
+        }
+        to {
+            opacity: 1;
+            translate: 0 0;
+        }
+    }
+}
+@media (max-width: 699px), (pointer: coarse) {
+    .desktop-options {
+        font-size: 14px;
+    }
+    .desktop-option,
+    .session-options .desktop-option {
+        min-height: 44px;
+    }
+    .code-strip .desktop-select {
+        min-height: 40px;
+        flex: 1;
+        max-width: 202px;
+        font-size: 12px;
+        gap: 5px;
+        padding: 4px 6px;
+    }
+    .code-strip a,
+    .code-strip button,
+    .file-picker button,
+    .arch-source-file > button {
+        min-height: 40px;
+    }
+    .file-picker input {
+        font-size: 16px;
+    }
+    .arch-source-file {
+        padding: 4px 7px;
+        gap: 5px;
+    }
+}
+@media (max-width: 440px) {
+    .code-strip .desktop-select > svg:first-child {
+        display: none;
+    }
+    .code-strip .desktop-select {
+        max-width: none;
+    }
+    .code-strip a {
+        padding: 7px;
+    }
+}
+
+@container (max-width: 710px) {
+    .code-strip > span,
+    .code-strip a span {
+        display: none;
+    }
+    .code-strip {
+        padding-inline: 5px;
+        gap: 3px;
+    }
+    .code-strip .desktop-select {
+        min-width: 0;
+        max-width: 200px;
+        flex: 1;
+    }
+    .code-strip button:not(.desktop-select) {
+        margin-right: auto;
+    }
+}
+@container (max-width:360px) {
+    .code-strip .desktop-select {
+        padding-inline: 5px;
+    }
+    .code-strip a {
+        padding-inline: 6px;
+    }
+    .code-strip button:not(.desktop-select) {
+        padding-inline: 5px;
     }
 }

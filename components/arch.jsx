@@ -113,9 +113,6 @@ export default class Arch extends Component {
             title: 'Custom Title',
         });
 
-        window.removeEventListener('click', this.unLockScreen);
-        window.removeEventListener('keypress', this.unLockScreen);
-
         this.setState({ screen_locked: false });
         writePreference('screen-locked', false);
     };

@@ -1,11 +1,24 @@
 import React, { lazy, Suspense, useEffect, useState } from 'react';
-import { ExternalLink, GitBranch, Maximize2 } from 'lucide-react';
+import {
+    ExternalLink,
+    GitBranch,
+    Maximize2,
+    FolderGit2,
+    Monitor,
+} from 'lucide-react';
+import DesktopSelect from '../base/desktop_select';
+import FilePicker from '../base/file_picker';
 import snapshots from '../../data/source-files.json';
 import {
     canPreview,
     sourceFile,
     sourceWorkspace,
 } from '../../lib/source-workspace.mjs';
+
+const repositories = [
+    { value: 'linux', label: 'Arch Linux portfolio', icon: Monitor },
+    { value: 'regular', label: 'Regular portfolio', icon: FolderGit2 },
+];
 
 const SourceEditor = lazy(() => import('./source-editor'));
 
@@ -15,6 +28,22 @@ export default function VsCode() {
             ? 'regular'
             : 'linux',
     );
+    const workbench = React.useRef(null);
+    const repositoryMenu = React.useRef(null);
+    // Modal focus trapping in the host document does not cross iframe boundaries.
+    // Pause focus in the same-origin workbench while the menu is mounted.
+    const syncFocus = React.useCallback(() => {
+        const body = workbench.current?.contentDocument?.body;
+        if (body) body.inert = Boolean(repositoryMenu.current);
+    }, []);
+    const menuRef = React.useCallback(
+        (menu) => {
+            repositoryMenu.current = menu;
+            syncFocus();
+        },
+        [syncFocus],
+    );
+
     const [simple, setSimple] = useState(false);
     const { repository, editor } = sourceWorkspace(selection);
 
@@ -33,6 +62,8 @@ export default function VsCode() {
             ) : (
                 <iframe
                     key={editor}
+                    ref={workbench}
+                    onLoad={syncFocus}
                     className="code-workbench"
                     title="VS Code workbench (read-only)"
                     src={'/workbench.html?repo=' + selection}
@@ -40,14 +71,13 @@ export default function VsCode() {
                 />
             )}
             <nav className="code-strip" aria-label="Source workspace">
-                <select
-                    aria-label="Repository"
+                <DesktopSelect
+                    label="Repository"
+                    menuRef={menuRef}
+                    options={repositories}
                     value={selection}
-                    onChange={(event) => changeRepository(event.target.value)}
-                >
-                    <option value="linux">Arch Linux portfolio</option>
-                    <option value="regular">Regular portfolio</option>
-                </select>
+                    onChange={changeRepository}
+                />
                 <span>Read-only</span>
                 <button onClick={() => setSimple(!simple)}>
                     {simple ? 'VS Code' : 'Simple view'}
@@ -134,20 +164,8 @@ function Preview({ selection }) {
     return (
         <>
             <div className="arch-source-file">
-                <label>
-                    File
-                    <select
-                        aria-label="File"
-                        value={file}
-                        onChange={(event) => setPicked(event.target.value)}
-                    >
-                        {files.map((path) => (
-                            <option value={path} key={path}>
-                                {path}
-                            </option>
-                        ))}
-                    </select>
-                </label>
+                <span>File</span>
+                <FilePicker files={files} value={file} onChange={setPicked} />
                 <button
                     disabled={refreshing}
                     onClick={() => setRefreshing(true)}

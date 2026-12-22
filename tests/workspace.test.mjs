@@ -59,3 +59,11 @@ test('the desktop bio focuses on education and personal projects', async () => {
   assert.doesNotMatch(bio, /<h3>Experience|\bintern(ship)?\b|employment/i);
   assert.match(bio, /Education/);
 });
+
+test('session, repository and source file controls keep selection inside the desktop', async () => {
+  const {readFile} = await import('node:fs/promises');
+  for (const file of ['apps/vscode', 'screen/lock_screen']) {
+    const view = await readFile(new URL('../components/' + file + '.jsx', import.meta.url), 'utf8');
+    assert.equal(/<select\b|<option\b/.test(view), false, file);
+  }
+});
