@@ -52,7 +52,6 @@
     "index.html",
     "lib/chrome.mjs",
     "lib/draft.mjs",
-    "lib/google.js",
     "lib/launch.mjs",
     "lib/preferences.js",
     "lib/source-workspace.mjs",

@@ -1,34 +1,32 @@
 import Reader from './reader';
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Home, RotateCw, Search, Plus, Mic, Sparkles, Newspaper, BookOpen, FolderOpen } from 'lucide-react';
-import { searchTerm, startSearch, searchSource, sources, withSource } from '../../lib/chrome.mjs';
+import { Grid2X2, ArrowLeft, ArrowRight, Home, RotateCw, Search, Plus, Mic, Sparkles, Newspaper, BookOpen, FolderOpen } from 'lucide-react';
+import { frameUrl, searchTerm, startSearch, searchSource, sources, withSource } from '../../lib/chrome.mjs';
+
+const shortcuts = 'chrome://shortcuts';
+const displayAddress = page => page ? searchTerm(page) || page : 'https://www.google.com';
 
 export function Chrome({ openApp }) {
     const [entries, setEntries] = useState([null]);
     const [index, setIndex] = useState(0);
     const page = entries[index];
     const term = searchTerm(page);
-    const [google, setGoogle] = useState(false);
-    const [selected, setSelected] = useState(null);
+    const [selected, setSelected] = useState('google');
     const cache = useRef(new Map());
-    const source = term ? searchSource(page) : selected || (google ? 'google' : 'wiki');
-    useEffect(() => {
-        const controller = new AbortController();
-        fetch('/api/reader?capabilities=1', { signal: controller.signal })
-            .then(response => response.json())
-            .then(data => setGoogle(data.google === true))
-            .catch(() => { if (!controller.signal.aborted) setGoogle(false); });
-        return () => controller.abort();
-    }, []);
-    const title = !page ? 'New Tab' : term || new URL(page).hostname;
-    const [address, setAddress] = useState('');
+    const source = term ? searchSource(page) : page === shortcuts ? selected : 'google';
+    const frame = frameUrl(page);
+    const isGoogle = new URL(frame).origin === 'https://www.google.com';
+    const title = !page ? 'Google' : page === shortcuts ? 'Shortcuts' : term || new URL(page).hostname;
+    const [address, setAddress] = useState(displayAddress(page));
     const [version, setVersion] = useState(0);
-    const [loading, setLoading] = useState(false);
+    const [navigated, setNavigated] = useState(false);
+    const loaded = useRef(false);
 
     function show(position, url) {
         setIndex(position);
-        setAddress(searchTerm(url) || url || '');
-        setLoading(Boolean(url));
+        setAddress(displayAddress(url));
+        loaded.current = false;
+        setNavigated(false);
         setVersion(n => n + 1);
     }
 
@@ -53,8 +51,8 @@ export function Chrome({ openApp }) {
                 </div>
             </div>
             <form className="omnibox" onSubmit={event => submit(event, address)}>
-                <button type="button" aria-label="Back" disabled={!index}
-                    onClick={() => show(index - 1, entries[index - 1])}>
+                <button type="button" aria-label="Back" disabled={!index && !navigated}
+                    onClick={() => navigated ? show(index, page) : show(index - 1, entries[index - 1])}>
                     <ArrowLeft size={17} />
                 </button>
                 <button type="button" aria-label="Forward" disabled={index === entries.length - 1}
@@ -76,35 +74,38 @@ export function Chrome({ openApp }) {
                     spellCheck={false}
                     autoComplete="off"
                 />
+                <button type="button" aria-label="Search shortcuts" title="Search shortcuts"
+                    onClick={() => visit(shortcuts)}>
+                    <Grid2X2 size={17} />
+                </button>
             </form>
-            {term ? (
+            {page === shortcuts ? (
+                <StartPage visit={visit} openApp={openApp} source={source} select={setSelected} />
+            ) : term && source !== 'google' ? (
                 <Reader key={version} term={term} visit={visit} source={source}
-                    google={google} cache={cache.current} page={page}
+                    cache={cache.current} page={page}
                     selectSource={next => {
                         if (next !== source) visit(withSource(page, next));
                     }} />
-            ) : page ? (
-                <>
-                    <div className="chrome-notice" role="status">
-                        {loading ? 'Loading…' : 'If this site blocks embedding, use Back to return to results.'}
-                    </div>
-                    <iframe
-                        key={version}
-                        src={page}
-                        sandbox="allow-scripts allow-forms"
-                        referrerPolicy="no-referrer"
-                        onLoad={() => setLoading(false)}
-                        title="Chrome website"
-                    />
-                </>
             ) : (
-                <StartPage visit={visit} openApp={openApp} source={source} select={setSelected} google={google} />
+                <iframe
+                    id="chrome-screen"
+                    key={version}
+                    src={frame}
+                    sandbox={isGoogle ? 'allow-scripts allow-forms allow-same-origin' : 'allow-scripts allow-forms'}
+                    referrerPolicy="no-referrer"
+                    onLoad={() => {
+                        if (loaded.current) setNavigated(true);
+                        loaded.current = true;
+                    }}
+                    title={isGoogle ? 'Google Search' : 'Chrome website'}
+                />
             )}
         </div>
     );
 }
 
-function StartPage({ visit, openApp, source, select, google }) {
+function StartPage({ visit, openApp, source, select }) {
     const [query, setQuery] = useState('');
     const [message, setMessage] = useState('');
     const input = useRef(null);
@@ -167,9 +168,9 @@ function StartPage({ visit, openApp, source, select, google }) {
                 </button>
             </form>
             <div className="search-actions">
-                {google && <button aria-pressed={source === 'google'} onClick={() => { select('google'); input.current.focus(); }}>
+                <button aria-pressed={source === 'google'} onClick={() => { select('google'); input.current.focus(); }}>
                     <Search size={16} /> Google
-                </button>}
+                </button>
                 <button aria-pressed={source === 'wiki'} onClick={() => { select('wiki'); input.current.focus(); }}>
                     <BookOpen size={16} /> Wikipedia
                 </button>

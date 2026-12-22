@@ -19,9 +19,9 @@ function headlines({ feed }) {
     })).filter(item => item.title && item.url?.startsWith('https://news.google.com/'));
 }
 
-const parse = { wiki: articles, news: headlines, google: data => data.results };
+const parse = { wiki: articles, news: headlines };
 
-export default function Reader({ term, visit, source, selectSource, google, cache, page }) {
+export default function Reader({ term, visit, source, selectSource, cache, page }) {
     const [results, setResults] = useState(() => cache.get(page) || null);
     const [attempt, retry] = useState(0);
     const [error, setError] = useState('');
@@ -34,14 +34,11 @@ export default function Reader({ term, visit, source, selectSource, google, cach
                 signal: controller.signal, cache: 'no-store',
             });
             if (response.status === 429) return setError('Search limit reached. Try again later.');
-            if (response.status === 503 && source === 'google') {
-                return setError('Google web search is unavailable. Choose Wikipedia or Google News above.');
-            }
             if (!response.ok) throw new Error();
             const items = parse[source](await response.json());
             if (!Array.isArray(items)) throw new Error();
             if (controller.signal.aborted) return;
-            // Only the current tab retains results, so Back costs no extra query.
+            // Keep recent results in memory for Back and Forward.
             if (cache.size >= 12) cache.delete(cache.keys().next().value);
             cache.set(page, items);
             setResults(items);
@@ -56,13 +53,11 @@ export default function Reader({ term, visit, source, selectSource, google, cach
         <section className="reader" aria-label="Search results">
             <h2>{term}</h2>
             <div className="reader-sources">
-                {Object.entries(sources).map(([id, label]) =>
-                    id !== 'google' || google || source === id ? (
-                        <button key={id} aria-pressed={source === id} onClick={() => selectSource(id)}>
-                            {label}
-                        </button>
-                    ) : null
-                )}
+                {Object.entries(sources).map(([id, label]) => (
+                    <button key={id} aria-pressed={source === id} onClick={() => selectSource(id)}>
+                        {label}
+                    </button>
+                ))}
             </div>
             <div role="status">
                 {term.length > 256 ? 'Try a shorter search.' :
@@ -75,7 +70,6 @@ export default function Reader({ term, visit, source, selectSource, google, cach
             </div>
             {results?.map(item => (
                 <article key={item.url}>
-                    {source === 'google' && <small>{new URL(item.url).hostname}</small>}
                     <button onClick={() => visit(item.url)}>{item.title}</button>
                     {item.detail && <p>{item.detail}</p>}
                 </article>
