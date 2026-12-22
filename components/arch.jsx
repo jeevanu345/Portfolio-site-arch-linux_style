@@ -2,90 +2,42 @@ import React, { Component } from 'react';
 import BootingScreen from './screen/booting_screen';
 import Desktop from './screen/desktop';
 import LockScreen from './screen/lock_screen';
-import { wallpapers } from '../lib/preferences';
+import { bootStep, initialSession } from '../lib/launch.mjs';
 import ReactGA from 'react-ga4';
-import { readPreference, writePreference } from '../lib/preferences';
+import { readPreference, wallpapers, writePreference } from '../lib/preferences';
 
 export default class Arch extends Component {
     constructor() {
         super();
+        const wallpaper = readPreference('bg-image');
         this.state = {
-            screen_locked: false,
-            bg_image_name: 'dusk',
-            booting_screen: false,
-            shutDownScreen: false,
-            desktopEnvironment: 'gnome',
+            phase: initialSession(location.search, readPreference),
+            bg_image_name: Object.hasOwn(wallpapers, wallpaper) ? wallpaper : 'dusk',
+            desktopEnvironment: readPreference('desktopEnvironment') === 'kde' ? 'kde' : 'gnome',
         };
     }
 
     componentDidMount() {
-        this.getLocalData();
+        if (this.state.phase === 'splash') {
+            const start = document.getElementById('root').dataset.bootStart;
+            this.startBoot(Number(start ?? performance.now()));
+        }
     }
 
-    setTimeOutBootScreen = () => {
+    startBoot = (start) => {
         clearTimeout(this.timer);
-        this.timer = setTimeout(
-            () => {
-                this.setState({ booting_screen: false });
-            },
-            window.matchMedia('(prefers-reduced-motion: reduce)').matches
-                ? 0
-                : 650,
-        );
+        const update = () => {
+            const { phase, remaining } = bootStep(performance.now() - start);
+            this.setState({ phase });
+            if (remaining) this.timer = setTimeout(update, Math.ceil(remaining));
+        };
+        update();
     };
 
     componentWillUnmount() {
         clearTimeout(this.timer);
+        clearTimeout(this.lockTimer);
     }
-
-    getLocalData = () => {
-        // Get Previously selected Background Image
-        let bg_image_name = readPreference('bg-image');
-        if (Object.hasOwn(wallpapers, bg_image_name)) {
-            this.setState({ bg_image_name });
-        }
-
-        let desktopEnvironment = readPreference('desktopEnvironment');
-        if (['gnome', 'kde'].includes(desktopEnvironment)) {
-            this.setState({ desktopEnvironment });
-        }
-
-        let booting_screen = readPreference('booting_screen');
-        if (
-            booting_screen !== null ||
-            new URLSearchParams(location.search).has('app') ||
-            matchMedia('(prefers-reduced-motion: reduce)').matches
-        ) {
-            // user has visited site before
-            this.setState({ booting_screen: false });
-        } else {
-            // user is visiting site for the first time
-            this.setState({ booting_screen: true });
-            writePreference('booting_screen', false);
-            this.setTimeOutBootScreen();
-        }
-
-        if (new URLSearchParams(location.search).get('app') === 'vscode')
-            return;
-
-        // get shutdown state
-        let shut_down = readPreference('shut-down');
-        if (
-            shut_down !== null &&
-            shut_down !== undefined &&
-            shut_down === 'true'
-        )
-            this.shutDown();
-        else {
-            // Get previous lock screen state
-            let screen_locked = readPreference('screen-locked');
-            if (screen_locked !== null && screen_locked !== undefined) {
-                this.setState({
-                    screen_locked: screen_locked === 'true' ? true : false,
-                });
-            }
-        }
-    };
 
     lockScreen = () => {
         // google analytics
@@ -100,8 +52,8 @@ export default class Arch extends Component {
         });
 
         document.getElementById('status-bar')?.blur();
-        setTimeout(() => {
-            this.setState({ screen_locked: true });
+        this.lockTimer = setTimeout(() => {
+            this.setState({ phase: 'locked' });
         }, 100); // waiting for all windows to close (transition-duration)
         writePreference('screen-locked', true);
     };
@@ -113,7 +65,7 @@ export default class Arch extends Component {
             title: 'Custom Title',
         });
 
-        this.setState({ screen_locked: false });
+        this.setState({ phase: 'desktop' });
         writePreference('screen-locked', false);
     };
 
@@ -135,7 +87,8 @@ export default class Arch extends Component {
         });
 
         document.getElementById('status-bar')?.blur();
-        this.setState({ shutDownScreen: true });
+        clearTimeout(this.lockTimer);
+        this.setState({ phase: 'off' });
         writePreference('shut-down', true);
     };
 
@@ -146,8 +99,7 @@ export default class Arch extends Component {
             title: 'Custom Title',
         });
 
-        this.setState({ shutDownScreen: false, booting_screen: true });
-        this.setTimeOutBootScreen();
+        this.startBoot(performance.now());
         writePreference('shut-down', false);
     };
 
@@ -163,18 +115,20 @@ export default class Arch extends Component {
                 id="monitor-screen"
             >
                 <LockScreen
-                    isLocked={this.state.screen_locked}
+                    isLocked={this.state.phase === 'locked'}
                     bgImgName={this.state.bg_image_name}
                     unLockScreen={this.unLockScreen}
                     desktopEnvironment={this.state.desktopEnvironment}
                     setDesktopEnvironment={this.setDesktopEnvironment}
                 />
                 <BootingScreen
-                    visible={this.state.booting_screen}
-                    isShutDown={this.state.shutDownScreen}
+                    phase={this.state.phase}
+                    wallpaper={wallpapers[this.state.bg_image_name]}
+                    session={this.state.desktopEnvironment}
                     turnOn={this.turnOn}
                 />
                 <Desktop
+                    inactive={this.state.phase !== 'desktop'}
                     lockScreen={this.lockScreen}
                     bg_image_name={this.state.bg_image_name}
                     changeBackgroundImage={this.changeBackgroundImage}

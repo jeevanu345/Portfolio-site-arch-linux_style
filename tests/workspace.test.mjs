@@ -72,3 +72,29 @@ test('session, repository and source file controls keep selection inside the des
     assert.equal(/<select\b|<option\b/.test(view), false, file);
   }
 });
+
+test('Arch startup spends exactly five seconds on splash and automatic login', async () => {
+  const { bootStep } = await import('../lib/launch.mjs');
+  assert.deepEqual(bootStep(0), { phase: 'splash', remaining: 2600 });
+  assert.deepEqual(bootStep(2599), { phase: 'splash', remaining: 1 });
+  assert.deepEqual(bootStep(2600), { phase: 'login', remaining: 2400 });
+  assert.deepEqual(bootStep(4100), { phase: 'login', remaining: 900 });
+  assert.deepEqual(bootStep(4999), { phase: 'login', remaining: 1 });
+  for (const time of [5000, 5100, 12000]) {
+    assert.deepEqual(bootStep(time), { phase: 'desktop', remaining: 0 });
+  }
+});
+
+test('repeat visits boot again, app links stay instant and saved session controls work', async () => {
+  const { initialSession } = await import('../lib/launch.mjs');
+  const saved = { booting_screen: 'false' };
+  const read = key => saved[key] ?? null;
+  assert.equal(initialSession('', read), 'splash');
+  assert.equal(initialSession('?utm_source=portfolio', read), 'splash');
+  assert.equal(initialSession('?app=projects', read), 'desktop');
+  saved['screen-locked'] = 'true';
+  assert.equal(initialSession('', read), 'locked');
+  saved['shut-down'] = 'true';
+  assert.equal(initialSession('', read), 'off');
+  assert.equal(initialSession('?app=vscode&repo=regular', read), 'desktop');
+});

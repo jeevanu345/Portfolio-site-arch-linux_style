@@ -1088,40 +1088,146 @@ input[type='range'].arch-slider::-webkit-slider-thumb {
         transform: none;
     }
 }
+/* Keep the desktop loaded behind startup, but out of the keyboard tab order. */
+.boot ~ .window-parent {
+    visibility: hidden;
+}
+.boot ~ .window-parent :is(.dock, .shortcut, .dusk i) {
+    animation-play-state: paused;
+}
 .boot {
+    position: absolute;
+    inset: 0;
+    z-index: 200;
+    overflow: hidden;
+    user-select: none;
+    background: #08090b;
+    color: #fff;
+    font-family: Cantarell, 'Inter', system-ui, sans-serif;
+}
+.boot-off {
     display: grid;
     place-content: center;
     justify-items: center;
-    gap: 28px;
-    position: absolute;
-    inset: 0;
-    z-index: 100;
-    color: #d3dafa;
-    background: #10131a;
-    font:
-        15px ui-monospace,
-        monospace;
+    gap: 32px;
 }
-.boot button {
+.boot-off button {
     background: #ffffff1c;
     border-radius: 50%;
     padding: 15px;
 }
-.boot span::after {
-    content: '';
-    display: block;
-    height: 2px;
-    margin-top: 18px;
-    background: #a7d8ff;
-    transform-origin: left;
-    animation: boot-progress 0.64s linear;
+.boot-off button:hover {
+    background: #ffffff32;
 }
-@keyframes boot-progress {
-    from {
-        transform: scaleX(0);
-    }
-    to {
-        transform: scaleX(1);
+.boot-logo,
+.boot-user,
+.boot-status {
+    position: absolute;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+.boot-logo {
+    top: 46%;
+    width: min(280px, 58vw, 58vh);
+    transform: translate(-50%, -46%);
+}
+.boot-status {
+    top: calc(46% + min(104px, 21vh));
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    white-space: nowrap;
+    color: #eee;
+}
+.boot-spinner {
+    width: 30px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: conic-gradient(transparent 5%, #fff 96%);
+    mask: radial-gradient(closest-side, transparent 74%, black 80%);
+    animation: boot-spin 0.95s linear infinite;
+}
+@keyframes boot-spin {
+    to { transform: rotate(1turn); }
+}
+.boot-wallpaper,
+.boot-panel,
+.boot-user {
+    opacity: 0;
+    visibility: hidden;
+}
+.boot-wallpaper {
+    position: absolute;
+    inset: -64px;
+    background-size: cover;
+    background-position: center;
+    filter: blur(32px) brightness(0.45) saturate(0.68);
+}
+.boot-panel {
+    padding-inline: 12px;
+    background: #101014cc;
+}
+.boot-panel time {
+    grid-column: 2;
+}
+.boot-panel > div {
+    justify-self: end;
+}
+.boot-user {
+    top: 50%;
+    display: grid;
+    justify-items: center;
+    gap: clamp(10px, 2.2vh, 18px);
+    transform: translate(-50%, -66%);
+}
+.boot-avatar {
+    width: min(128px, 26vh, 36vw);
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #cdd7e2;
+    border: 2px solid #ffffff8a;
+    box-shadow: 0 3px 12px #0003;
+}
+.boot-avatar img {
+    width: 165%;
+    max-width: none;
+    transform: translate(-35%, -13%);
+}
+.boot-user strong {
+    font-weight: 600;
+    font-size: clamp(21px, 3.2vh, 26px);
+    line-height: 1.25;
+}
+.boot[data-phase='login'] :is(.boot-panel, .boot-user, .boot-wallpaper) {
+    opacity: 1;
+    visibility: visible;
+    animation: session-fade 340ms var(--ease-out);
+}
+.boot[data-phase='login'] .boot-logo {
+    top: calc(100% - clamp(32px, 8vh, 86px));
+    width: min(134px, 34vw, 33vh);
+    transform: translate(-50%, -50%);
+    animation: session-fade 380ms var(--ease-out);
+}
+.boot[data-phase='login'] .boot-status {
+    top: calc(50% + min(102px, 22vh));
+    animation: session-fade 380ms var(--ease-out);
+}
+.boot[data-phase='login'] .boot-spinner {
+    width: 18px;
+}
+@keyframes session-fade {
+    from { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .boot-spinner { display: none; }
+    .boot[data-phase='splash'] .boot-status .sr-only {
+        position: static;
+        width: auto;
+        height: auto;
+        clip: auto;
     }
 }
 .bio {
