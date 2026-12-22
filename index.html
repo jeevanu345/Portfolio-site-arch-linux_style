@@ -20,13 +20,28 @@
     <meta itemProp="image" content="images/logos/fevicon.png" />
 
     <link rel="icon" href="images/logos/fevicon.svg" />
+    <link rel="preload" href="/images/logos/archlinux.svg" as="image" />
+    <style>
+      html { background: #08090b; }
+      noscript { color: white; }
+      #root[data-boot-start]:empty {
+        position: fixed;
+        inset: 0;
+        background: url(/images/logos/archlinux.svg) center 46% / min(280px, 58vw, 58vh) auto no-repeat;
+      }
+    </style>
     <link rel="apple-touch-icon" href="images/logos/logo.png" />
     <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&display=swap" as="style" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <div id="root"></div>
+    <script>
+      if (!new URLSearchParams(location.search).has('app')) {
+        document.getElementById('root').dataset.bootStart = performance.now();
+      }
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

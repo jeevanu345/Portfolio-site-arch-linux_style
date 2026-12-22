@@ -37,6 +37,7 @@ function updateFrequency(id) {
 
 // Window order doubles as the focus history. Minimized apps stay mounted.
 export default function Desktop({
+    inactive,
     bg_image_name,
     changeBackgroundImage,
     desktopEnvironment,
@@ -146,6 +147,7 @@ export default function Desktop({
     return (
         <div
             className={'window-parent ' + desktopEnvironment}
+            inert={inactive ? '' : undefined}
             onContextMenu={(e) => {
                 if (e.target.closest('input,textarea,a,iframe')) return;
                 e.preventDefault();
