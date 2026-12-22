@@ -105,7 +105,8 @@ async function openWorkspace() {
     const editor = await getService(IEditorService);
     await editor.openEditor({
         resource: URI.file(root + '/' + file),
-        options: { pinned: true },
+        // Loading an embedded editor must not steal focus from a desktop menu.
+        options: { pinned: true, preserveFocus: window.parent !== window },
     });
 }
 openWorkspace().catch((error) => {

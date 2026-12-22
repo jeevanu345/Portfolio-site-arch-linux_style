@@ -2,20 +2,34 @@ import { wallpapers } from '../../lib/preferences';
 import React from 'react';
 import Clock from '../util components/clock';
 
+import { Monitor, PanelsTopLeft } from 'lucide-react';
+import DesktopSelect from '../base/desktop_select';
+
+const sessions = [
+    { value: 'gnome', label: 'GNOME', icon: Monitor },
+    { value: 'kde', label: 'KDE Plasma', icon: PanelsTopLeft },
+];
+
 export default function LockScreen(props) {
     React.useEffect(() => {
         if (!props.isLocked) return;
-        window.addEventListener('click', props.unLockScreen);
-        window.addEventListener('keypress', props.unLockScreen);
-        return () => {
-            window.removeEventListener('click', props.unLockScreen);
-            window.removeEventListener('keypress', props.unLockScreen);
-        };
+        function unlock(event) {
+            if (
+                event.target.closest?.(
+                    '[aria-haspopup="listbox"], [role="listbox"]',
+                )
+            )
+                return;
+            props.unLockScreen();
+        }
+        window.addEventListener('keypress', unlock);
+        return () => window.removeEventListener('keypress', unlock);
     }, [props.isLocked, props.unLockScreen]);
 
     return (
         <div
             id="arch-linux-lock-screen"
+            onClick={props.unLockScreen}
             style={{ zIndex: '100' }}
             className={
                 (props.isLocked
@@ -48,22 +62,17 @@ export default function LockScreen(props) {
             {/* Desktop Environment Selector */}
             <div
                 className="absolute bottom-5 right-5 z-50 text-white flex items-center cursor-default"
-                onClick={(e) => {
-                    e.stopPropagation();
-                    e.nativeEvent.stopImmediatePropagation();
-                }}
+                onClick={(e) => e.stopPropagation()}
+                onKeyPress={(e) => e.stopPropagation()}
             >
-                <span className="mr-2 text-sm font-medium">Session:</span>
-                <select
+                <span className="mr-2 text-sm font-medium">Session</span>
+                <DesktopSelect
+                    label="Session"
+                    options={sessions}
                     value={props.desktopEnvironment}
-                    onChange={(e) =>
-                        props.setDesktopEnvironment(e.target.value)
-                    }
-                    className="bg-black bg-opacity-50 border border-gray-600 rounded px-2 py-1 outline-none text-sm cursor-pointer"
-                >
-                    <option value="gnome">GNOME</option>
-                    <option value="kde">KDE Plasma</option>
-                </select>
+                    onChange={props.setDesktopEnvironment}
+                    session
+                />
             </div>
         </div>
     );

@@ -22,6 +22,8 @@
     "components/apps/vscode.jsx",
     "components/arch.jsx",
     "components/base/arch_app.jsx",
+    "components/base/desktop_select.jsx",
+    "components/base/file_picker.jsx",
     "components/base/side_bar_app.jsx",
     "components/base/window.jsx",
     "components/context menus/default.jsx",
