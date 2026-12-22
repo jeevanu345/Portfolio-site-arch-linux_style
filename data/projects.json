@@ -2,25 +2,15 @@
   {
     "art": "raft",
     "title": "RaftKV",
-    "tagline": "A distributed key-value store in Rust. Write a key and watch three nodes agree on the change using Raft.",
+    "tagline": "A distributed systems project in Rust.",
     "year": 2026,
-    "badges": ["Rust", "gRPC", "Redis", "Docker", "Kubernetes", "Helm"],
+    "badges": ["Rust"],
     "github_url": "https://github.com/jeevanu345/raftkv",
     "demo_url": "https://raftkv.app",
     "stars": 0,
     "priority": 10,
     "category": "Systems Project",
-    "slug": "raftkv",
-    "caseStudy": {
-      "problem": "A key-value store needs to keep replicas consistent when servers fail or cannot reach each other.",
-      "architecture": [
-        "Redis-compatible client commands",
-        "Rust Raft state machine",
-        "gRPC peer transport"
-      ],
-      "evidence": "The repository includes a deterministic simulator for inspecting consensus behavior independently of real network timing.",
-      "tradeoff": "Keeping network and storage effects outside the consensus core makes scenarios easier to reproduce and puts transport and persistence behind explicit boundaries."
-    }
+    "slug": "raftkv"
   },
   {
     "art": "repair",

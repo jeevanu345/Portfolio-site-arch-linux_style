@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 const folders = {
     '~': ['books', 'projects', 'skills', 'languages', 'interests'],
     books: ['The Almanack of Naval Ravikant', 'The Magic of Thinking Big'],
-    projects: ['raftkv', 'Code-Repair-Agent', 'TapCart'],
+    projects: ['RaftKV', 'Code-Repair-Agent', 'TapCart'],
     skills: ['Rust', 'Python', 'TypeScript', 'Docker', 'Linux'],
     languages: ['English', 'Hindi', 'Kannada'],
     interests: ['software engineering', 'deep learning', 'distributed systems'],
