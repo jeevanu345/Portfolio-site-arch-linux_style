@@ -101,7 +101,7 @@ export default function Window({
         ) : id === 'terminal' ? (
             displayTerminal(addFolder, openApp)
         ) : (
-            <Screen />
+            <Screen openApp={openApp} />
         );
     return (
         <Draggable

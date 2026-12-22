@@ -1332,8 +1332,10 @@ input[type='range'].arch-slider::-webkit-slider-thumb {
     }
 }
 .chrome {
-    background: #35363a;
-    color: #f1f3f4;
+    color-scheme: light;
+    container-type: inline-size;
+    background: #fff;
+    color: #202124;
     font:
         14px Arial,
         sans-serif;
@@ -1345,7 +1347,7 @@ input[type='range'].arch-slider::-webkit-slider-thumb {
 .chrome .omnibox {
     gap: 3px;
     padding: 6px 9px;
-    border-bottom: 1px solid #19191c;
+    border-bottom: 1px solid #dfe3e8;
 }
 .chrome button {
     display: grid;
@@ -1370,49 +1372,77 @@ input[type='range'].arch-slider::-webkit-slider-thumb {
     opacity: 0.74;
 }
 .chrome .omnibox input {
-    background: #202124;
+    background: #f1f3f4;
     border-radius: 22px;
     padding: 9px 14px;
 }
 .chrome .new-tab {
     flex: 1;
     display: grid;
-    place-content: center;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: safe center;
     justify-items: center;
-    gap: 25px;
-    background: white;
-    color: #474747;
-    padding-bottom: 10%;
+    gap: 16px;
+    padding: 16px 12px clamp(20px, 8vh, 80px);
     overflow: auto;
 }
-.new-tab h2 {
-    font:
-        bold clamp(62px, 9vw, 89px)/1.1 Arial,
-        sans-serif;
-    letter-spacing: -0.075em;
-    padding-right: 0.08em;
+.google-mark {
+    width: min(272px, 54cqw, 46vh);
+    height: auto;
+    margin-bottom: 12px;
 }
 .chrome .new-tab form {
-    width: min(530px, 90%);
-    box-shadow: 0 1px 6px #20212447;
+    width: min(746px, 95%);
+    border: 1px solid #dadce0;
+    box-shadow: 0 2px 8px #20212415;
     border-radius: 32px;
-    gap: 6px;
-    padding: 7px 12px;
+    gap: 4px;
+    padding: 8px 10px;
+    font-size: 16px;
 }
 .chrome .new-tab form:focus-within {
-    box-shadow: 0 1px 9px #20212459;
+    box-shadow: 0 2px 10px #20212432;
+    border-color: #b6c9ea;
 }
-.chrome .new-tab input:focus-visible {
-    outline: 0;
+.chrome .new-tab input:focus-visible { outline: 0; }
+.search-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.chrome .new-tab .ai-mode, .chrome .search-actions button {
+    display: flex;
+    gap: 7px;
+    width: auto;
+    height: 38px;
+    border-radius: 22px;
+    background: #f1f3f4;
+    font-size: 14px;
+    padding: 0 15px;
+    transition: background-color 150ms;
+}
+.chrome .search-actions button[aria-pressed=true] {
+    background: #e7f0ff;
+    color: #174ea6;
+}
+.chrome .new-tab .ai-mode:hover, .chrome .search-actions button:hover {
+    background: #dde5ef;
+}
+@container (max-width: 520px) {
+    .chrome .new-tab form { width: 100%; padding: 6px; gap: 0; }
+    .chrome .new-tab form button:not(.ai-mode) { width: 30px; }
+    .chrome .new-tab .ai-mode, .chrome .search-actions button {
+        font-size: 12px;
+        padding: 0 9px;
+        gap: 4px;
+    }
+    .chrome .new-tab input { font-size: 14px; }
+    .search-actions { gap: 6px; }
 }
 @media (max-height: 420px) {
-    .chrome .new-tab {
-        padding-bottom: 0;
-        gap: 8px;
-    }
-    .new-tab h2 {
-        font-size: 48px;
-    }
+    .chrome .new-tab { padding-block: 8px; gap: 8px; }
+    .google-mark { width: 132px; margin: 0; }
     .shortcuts .shortcut {
         min-height: 54px;
         width: 68px;
@@ -1690,7 +1720,7 @@ input[type='range'].arch-slider::-webkit-slider-thumb {
 }
 
 .chrome-tabs {
-    background: #202124;
+    background: #e6edf7;
     padding: 6px 8px 0;
 }
 .chrome-tab {
@@ -1700,7 +1730,7 @@ input[type='range'].arch-slider::-webkit-slider-thumb {
     width: min(230px, 76%);
     padding: 8px 14px;
     border-radius: 12px 12px 0 0;
-    background: #35363a;
+    background: white;
     font-size: 13px;
 }
 .chrome-tab span {
@@ -1712,29 +1742,13 @@ input[type='range'].arch-slider::-webkit-slider-thumb {
     opacity: .4;
     pointer-events: none;
 }
-.chrome-notice, .chrome-notice a {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
 .chrome-notice {
-    justify-content: flex-end;
     padding: 6px 10px;
-    color: #dadce0;
+    color: #5f6368;
     font-size: 12px;
-}
-.chrome .chrome-notice a {
-    color: #aecbfa;
-    margin: 0;
-}
-.chrome-notice a:hover {
-    text-decoration: underline;
 }
 .chrome iframe {
     background: white;
-}
-.chrome .new-tab {
-    grid-template-columns: minmax(0, 1fr);
 }
 @media (max-width: 480px) {
     .chrome .omnibox { padding-inline: 4px; gap: 0; }

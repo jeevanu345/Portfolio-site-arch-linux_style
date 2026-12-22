@@ -131,3 +131,12 @@ test('reader accepts only bounded source queries and never caches feeds', async 
     await reader({ method:'GET', query },response);
   }
 });
+
+test('Chrome start page offers live news and article search with URL support', async () => {
+  const { startSearch, searchTerm } = await import('../lib/chrome.mjs');
+  const news = startSearch('C++ & Rust', true);
+  assert.equal(searchTerm(news), 'C++ & Rust');
+  assert.equal(new URL(news).searchParams.get('tbm'), 'nws');
+  assert.equal(startSearch('example.com', false), 'https://example.com/');
+  assert.equal(startSearch('   ', true), null);
+});

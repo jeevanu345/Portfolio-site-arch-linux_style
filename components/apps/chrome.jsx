@@ -1,9 +1,9 @@
 import Reader from './reader';
-import React, { useState } from 'react';
-import { ArrowLeft, ArrowRight, Home, RotateCw, Search } from 'lucide-react';
-import { searchTerm, navigate } from '../../lib/chrome.mjs';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, Home, RotateCw, Search, Plus, Mic, Sparkles, Newspaper, BookOpen, FolderOpen } from 'lucide-react';
+import { searchTerm, startSearch } from '../../lib/chrome.mjs';
 
-export function Chrome() {
+export function Chrome({ openApp }) {
     const [entries, setEntries] = useState([null]);
     const [index, setIndex] = useState(0);
     const page = entries[index];
@@ -11,14 +11,12 @@ export function Chrome() {
     const news = term && new URL(page).searchParams.get('tbm') === 'nws';
     const title = !page ? 'New Tab' : term || new URL(page).hostname;
     const [address, setAddress] = useState('');
-    const [query, setQuery] = useState('');
     const [version, setVersion] = useState(0);
     const [loading, setLoading] = useState(false);
 
     function show(position, url) {
         setIndex(position);
         setAddress(searchTerm(url) || url || '');
-        setQuery('');
         setLoading(Boolean(url));
         setVersion(n => n + 1);
     }
@@ -31,7 +29,7 @@ export function Chrome() {
 
     function submit(event, input) {
         event.preventDefault();
-        if (input.trim()) visit(navigate(input));
+        if (input.trim()) visit(startSearch(input, false));
     }
 
     return (
@@ -91,48 +89,87 @@ export function Chrome() {
                     />
                 </>
             ) : (
-                <section className="new-tab">
-                    <h2 aria-label="Search">
-                        {Array.from('Search', (letter, i) => (
-                            <span
-                                aria-hidden
-                                key={i}
-                                style={{
-                                    color: [
-                                        '#4285f4',
-                                        '#ea4335',
-                                        '#fbbc05',
-                                        '#4285f4',
-                                        '#34a853',
-                                        '#ea4335',
-                                    ][i],
-                                }}
-                            >
-                                {letter}
-                            </span>
-                        ))}
-                    </h2>
-                    <form
-                        role="search"
-                        onSubmit={(event) => submit(event, query)}
-                    >
-                        <button type="submit" aria-label="Search">
-                            <Search size={20} />
-                        </button>
-                        <input
-                            type="search"
-                            aria-label="Search Wikipedia"
-                            placeholder="Search Wikipedia or type a URL"
-                            autoComplete="off"
-                            value={query}
-                            onChange={(e) => setQuery(e.target.value)}
-                        />
-                    </form>
-                    <small>Wikipedia · Google News personal reader</small>
-                </section>
+                <StartPage visit={visit} openApp={openApp} />
             )}
         </div>
     );
 }
+
+function StartPage({ visit, openApp }) {
+    const [query, setQuery] = useState('');
+    const [news, setNews] = useState(false);
+    const [message, setMessage] = useState('');
+    const input = useRef(null);
+    const file = useRef(null);
+    const speech = useRef(null);
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    useEffect(() => () => speech.current?.abort(), []);
+
+    function dictate() {
+        if (speech.current) return speech.current.stop();
+        const mic = new Recognition();
+        mic.onresult = event => setQuery(event.results[0][0].transcript);
+        mic.onerror = () => setMessage('Voice input unavailable. Type your search instead.');
+        mic.onend = () => {
+            speech.current = null;
+            setMessage(text => text === 'Listening…' ? '' : text);
+        };
+        speech.current = mic;
+        setMessage('Listening…');
+        mic.start();
+    }
+
+    async function readText(event) {
+        const selected = event.target.files[0];
+        event.target.value = '';
+        if (!selected) return;
+        try {
+            const text = (await selected.slice(0, 1024).text()).trim().split(/\r?\n/)[0];
+            setQuery(text.slice(0, 256));
+            setMessage('First line imported locally. Review it before searching.');
+            input.current.focus();
+        } catch {
+            setMessage('Unable to read the text file.');
+        }
+    }
+
+    return (
+        <section className="new-tab">
+            <img className="google-mark" alt="Google" width="272" height="92"
+                referrerPolicy="no-referrer"
+                src="https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png" />
+            <form role="search" onSubmit={event => {
+                event.preventDefault();
+                if (query.trim()) visit(startSearch(query, news));
+                else input.current.focus();
+            }}>
+                <button type="button" title="Import first line of a text file" aria-label="Import search text" onClick={() => file.current.click()}>
+                    <Plus size={20} />
+                </button>
+                <input ref={file} hidden type="file" accept=".txt,.md" onChange={readText} />
+                <input type="search" ref={input} aria-label={news ? 'Search Google News' : 'Search Wikipedia'}
+                    placeholder={news ? 'Search Google News' : 'Search or type a URL'}
+                    autoComplete="off" maxLength={256} value={query}
+                    onChange={event => { setQuery(event.target.value); setMessage(''); }} />
+                {Recognition && <button type="button" aria-label="Voice search" onClick={dictate}><Mic size={19} /></button>}
+                <button type="submit" aria-label="Search"><Search size={19} /></button>
+                <button type="button" className="ai-mode" title="Open Sequoia AI" onClick={() => openApp('sequoia')}>
+                    <Sparkles size={17} /> AI Mode
+                </button>
+            </form>
+            <div className="search-actions">
+                <button aria-pressed={!news} onClick={() => { setNews(false); input.current.focus(); }}>
+                    <BookOpen size={16} /> Wikipedia
+                </button>
+                <button aria-pressed={news} onClick={() => { setNews(true); input.current.focus(); }}>
+                    <Newspaper size={16} /> Google News
+                </button>
+                <button onClick={() => openApp('projects')}><FolderOpen size={16} /> Projects</button>
+            </div>
+            {message && <small role="status">{message}</small>}
+        </section>
+    );
+}
 export default Chrome;
-export const displayChrome = () => <Chrome />;
+export const displayChrome = Chrome;
