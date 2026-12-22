@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/api/reader", "destination": "/api/reader" },
     {
       "source": "/api/chat",
       "destination": "https://jeevanu.com/api/chat"

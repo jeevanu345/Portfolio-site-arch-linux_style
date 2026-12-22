@@ -1,14 +1,15 @@
+import Reader from './reader';
 import React, { useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Home, RotateCw, Search } from 'lucide-react';
-import { frameUrl, navigate } from '../../lib/chrome.mjs';
+import { ArrowLeft, ArrowRight, Home, RotateCw, Search } from 'lucide-react';
+import { searchTerm, navigate } from '../../lib/chrome.mjs';
 
 export function Chrome() {
     const [entries, setEntries] = useState([null]);
     const [index, setIndex] = useState(0);
     const page = entries[index];
-    const source = page && frameUrl(page);
-    const google = source && new URL(source).origin === 'https://www.google.com';
-    const title = !page ? 'New Tab' : google ? 'Google Search' : new URL(page).hostname;
+    const term = searchTerm(page);
+    const news = term && new URL(page).searchParams.get('tbm') === 'nws';
+    const title = !page ? 'New Tab' : term || new URL(page).hostname;
     const [address, setAddress] = useState('');
     const [query, setQuery] = useState('');
     const [version, setVersion] = useState(0);
@@ -16,7 +17,7 @@ export function Chrome() {
 
     function show(position, url) {
         setIndex(position);
-        setAddress(url || '');
+        setAddress(searchTerm(url) || url || '');
         setQuery('');
         setLoading(Boolean(url));
         setVersion(n => n + 1);
@@ -58,7 +59,7 @@ export function Chrome() {
                 </button>
                 <input
                     aria-label="Website address"
-                    placeholder="Search Google or type a URL"
+                    placeholder="Search Wikipedia or type a URL"
                     onChange={(e) => setAddress(e.target.value)}
                     onFocus={(e) => e.target.select()}
                     value={address}
@@ -66,18 +67,24 @@ export function Chrome() {
                     autoComplete="off"
                 />
             </form>
-            {page ? (
+            {term ? (
+                <Reader key={version} term={term} visit={visit} news={news}
+                    selectNews={next => {
+                        if (next === news) return;
+                        const url = new URL(page);
+                        if (next) url.searchParams.set('tbm', 'nws');
+                        else url.searchParams.delete('tbm');
+                        visit(url.href);
+                    }} />
+            ) : page ? (
                 <>
-                    <div className="chrome-notice">
-                        <span role="status">{loading ? 'Loading…' : 'Page blocked?'}</span>
-                        <a href={page} target="_self" rel="noreferrer">
-                            Leave desktop to open page <ArrowUpRight size={14} />
-                        </a>
+                    <div className="chrome-notice" role="status">
+                        {loading ? 'Loading…' : 'If this site blocks embedding, use Back to return to results.'}
                     </div>
                     <iframe
                         key={version}
-                        src={source}
-                        sandbox={google ? 'allow-scripts allow-forms allow-same-origin' : 'allow-scripts allow-forms'}
+                        src={page}
+                        sandbox="allow-scripts allow-forms"
                         referrerPolicy="no-referrer"
                         onLoad={() => setLoading(false)}
                         title="Chrome website"
@@ -85,8 +92,8 @@ export function Chrome() {
                 </>
             ) : (
                 <section className="new-tab">
-                    <h2 aria-label="Google">
-                        {Array.from('Google', (letter, i) => (
+                    <h2 aria-label="Search">
+                        {Array.from('Search', (letter, i) => (
                             <span
                                 aria-hidden
                                 key={i}
@@ -114,13 +121,14 @@ export function Chrome() {
                         </button>
                         <input
                             type="search"
-                            aria-label="Search Google"
-                            placeholder="Search Google or type a URL"
+                            aria-label="Search Wikipedia"
+                            placeholder="Search Wikipedia or type a URL"
                             autoComplete="off"
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
                         />
                     </form>
+                    <small>Wikipedia · Google News personal reader</small>
                 </section>
             )}
         </div>

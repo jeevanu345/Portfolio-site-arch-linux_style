@@ -201,38 +201,6 @@ input[type='range'].arch-slider::-webkit-slider-thumb {
     flex: 1;
     width: 100%;
 }
-.arch-contact {
-    display: grid;
-    gap: 0.75rem;
-    padding: clamp(0.9rem, 4vw, 1.7rem);
-}
-.arch-contact-fields {
-    display: grid;
-    gap: 0.75rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-}
-.arch-contact label {
-    display: grid;
-    gap: 0.3rem;
-    font-weight: 600;
-}
-.arch-contact input,
-.arch-contact textarea {
-    min-height: 44px;
-    width: 100%;
-    min-width: 0;
-    padding: 0.5rem;
-    color: var(--arch-ink);
-    background: #0f1825;
-    border: 1px solid var(--arch-line);
-    border-radius: 0.4rem;
-}
-.arch-contact textarea {
-    resize: vertical;
-}
-.arch-contact button:disabled {
-    opacity: 0.6;
-}
 .arch-terminal {
     min-height: 100%;
     padding: 0.9rem;
@@ -861,8 +829,7 @@ input[type='range'].arch-slider::-webkit-slider-thumb {
     margin: 10px 0;
     font-weight: 650;
 }
-.arch-project p,
-.arch-contact p {
+.arch-project p {
     font-size: 15px;
     color: #c6ccdf;
     margin-bottom: 14px;
@@ -1773,4 +1740,84 @@ input[type='range'].arch-slider::-webkit-slider-thumb {
     .chrome .omnibox { padding-inline: 4px; gap: 0; }
     .chrome .omnibox button { width: 30px; }
     .chrome .omnibox input { font-size: 13px; padding-inline: 10px; }
+}
+
+.chrome .reader {
+    background: #fff;
+    color: #3c4043;
+    overflow: auto;
+    flex: 1;
+    padding: 24px clamp(16px, 5vw, 64px);
+    overflow-wrap: anywhere;
+}
+.reader h2 { font-size: 23px; font-weight: 500; }
+.reader-sources {
+    display: flex;
+    gap: 20px;
+    border-bottom: 1px solid #dadce0;
+    margin: 6px 0 18px;
+}
+.chrome .reader button {
+    display: inline;
+    text-align: left;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    background: none;
+    color: #1558bb;
+}
+.chrome .reader-sources button { padding: 12px 0; color: #5f6368; }
+.chrome .reader button[aria-pressed=true] { color: #1558bb; box-shadow: inset 0 -3px; }
+.reader article { margin: 0 0 23px; max-width: 660px; }
+.chrome .reader article button { font-size: 19px; line-height: 1.3; color: #1a0dab; }
+.chrome .reader button:hover { text-decoration: underline; }
+.reader article p { margin-top: 5px; line-height: 1.5; }
+
+.composer {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 340px;
+    background: #23232b;
+    color: #ededf0;
+    font: 14px/1.45 Cantarell, system-ui, sans-serif;
+    container-type: inline-size;
+}
+.compose-tools, .compose-status, .compose-row, .sender-fields,
+.compose-tools button, .composer a { display: flex; align-items: center; gap: 8px; }
+.compose-tools, .compose-status {
+    background: #2c2c35;
+    padding: 6px 10px;
+    border-bottom: 1px solid #101014;
+}
+.compose-tools { margin-bottom: 6px; }
+.compose-tools button { padding: 7px 10px; border-radius: 4px; }
+.compose-tools button:first-child { background: #185eaa; color: white; }
+.compose-tools button[aria-pressed=true] svg { color: #80ccff; }
+.compose-tools button:hover, .composer a:hover { background: #464651; }
+.compose-tools button:disabled { opacity: .6; }
+.compose-row { margin: 0 12px; padding: 5px 0; border-bottom: 1px solid #41414c; }
+.compose-row > span { width: 62px; text-align: right; padding-right: 6px; color: #c8c8d3; }
+.composer input, .sender-fields { min-width: 0; flex: 1; }
+.composer input { padding: 5px 8px; background: #1b1b22; border: 1px solid #53535f; border-radius: 4px; }
+.composer .recipient { background: #373b46; padding: 4px 10px; border-radius: 18px; font-size: 13px; }
+.composer textarea {
+    flex: 1;
+    resize: none;
+    background: #18181c;
+    color: #f3f3f5;
+    padding: 16px;
+    font-size: 16px;
+    line-height: 1.55;
+}
+.composer textarea:focus-visible { outline-offset: -2px; }
+.compose-status { justify-content: space-between; font-size: 12px; color: #cacbd5; }
+.compose-status [role=alert] { color: #ffacac; }
+@container (max-width: 470px) {
+    .compose-tools { gap: 2px; padding: 5px; }
+    .compose-tools button { gap: 5px; padding: 8px 6px; font-size: 13px; }
+    .sender-fields { flex-direction: column; align-items: stretch; }
+    .compose-row { margin: 0 6px; gap: 3px; }
+    .compose-row > span { width: 53px; font-size: 12px; }
+    .composer .recipient { font-size: 12px; padding-inline: 6px; gap: 4px; }
 }

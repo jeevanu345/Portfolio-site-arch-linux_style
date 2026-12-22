@@ -10,6 +10,10 @@ export default defineConfig({
     worker: {format:'es'},
     server: {
         proxy: {
+            '/api/reader': {
+                target: process.env.PORTFOLIO_READER_ORIGIN || 'https://portfolio-site-arch-linux-style.vercel.app',
+                changeOrigin: true,
+            },
             '/api/chat': {
                 target: process.env.PORTFOLIO_CHAT_ORIGIN || 'https://jeevanu.com',
                 changeOrigin: true,

@@ -105,11 +105,29 @@ test('desktop reveal stays inside the five second startup', async () => {
   assert.deepEqual(bootStep(3950), { phase: 'reveal', remaining: 1050 });
 });
 
-test('Chrome embeds Google queries and keeps other sites unchanged', async () => {
-  const { navigate, frameUrl } = await import('../lib/chrome.mjs');
-  const search = new URL(frameUrl(navigate('Rust & C++')));
-  assert.equal(search.searchParams.get('igu'), '1');
-  assert.equal(search.searchParams.get('q'), 'Rust & C++');
-  assert.equal(frameUrl(navigate('example.com')), 'https://example.com/');
-  assert.equal(frameUrl('https://example.org/search?q=1'), 'https://example.org/search?q=1');
+test('search stays in Chrome and preserves special characters', async () => {
+  const { navigate, searchTerm } = await import('../lib/chrome.mjs');
+  assert.equal(searchTerm(navigate('Rust & C++')), 'Rust & C++');
+  assert.equal(searchTerm('https://google.com/search?q=arch+linux'), 'arch linux');
+  assert.equal(searchTerm('https://example.org/search?q=1'), null);
+  assert.equal(searchTerm(null), null);
+});
+
+test('compose drafts contain only editable fields', async () => {
+  const { draftFields } = await import('../lib/draft.mjs');
+  assert.deepEqual(draftFields({to:'other', name:'Ada', subject:'Hi', message:'Test', email:42}),
+    {name:'Ada', email:'', subject:'Hi', message:'Test'});
+});
+
+test('reader accepts only bounded source queries and never caches feeds', async () => {
+  const { default: reader } = await import('../api/reader.js');
+  for (const query of [{source:'https://example.org',q:'a'}, {source:'news',q:' '},
+      {source:'wiki',q:['a','b']}, {source:'wiki',q:'a'.repeat(257)}]) {
+    const response = {
+      setHeader(key,value) { assert.equal(key,'Cache-Control'); assert.match(value,/no-store/); },
+      status(code) { assert.equal(code,400); return this; },
+      end() {},
+    };
+    await reader({ method:'GET', query },response);
+  }
 });
