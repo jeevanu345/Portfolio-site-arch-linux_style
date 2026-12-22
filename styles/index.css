@@ -1783,6 +1783,7 @@ input[type='range'].arch-slider::-webkit-slider-thumb {
 .chrome .reader-sources button { padding: 12px 0; color: #5f6368; }
 .chrome .reader button[aria-pressed=true] { color: #1558bb; box-shadow: inset 0 -3px; }
 .reader article { margin: 0 0 23px; max-width: 660px; }
+.reader article small { display: block; color: #4d5156; margin-bottom: 4px; font-size: 13px; }
 .chrome .reader article button { font-size: 19px; line-height: 1.3; color: #1a0dab; }
 .chrome .reader button:hover { text-decoration: underline; }
 .reader article p { margin-top: 5px; line-height: 1.5; }
