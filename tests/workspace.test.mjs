@@ -152,46 +152,25 @@ test('search source survives navigation and Google URLs open in the reader', asy
   assert.equal(startSearch('example.com', 'news'), 'https://example.com/');
 });
 
-test('Google results omit unsafe links, credentials and upstream metadata', async () => {
-  const { organicResults } = await import('../lib/google.js');
-  assert.deepEqual(organicResults({ organic: [
-    {title:'Good',link:'https://archlinux.org',snippet:'Linux',extra:'secret'},
-    {title:'Bad',link:'javascript:alert(1)'}, {title:'Invalid',link:'oops'},
-    {title:'Credentials',link:'https://user@example.com/'},
-    {title:'Missing link'}, null,
-  ]}), [{title:'Good',url:'https://archlinux.org/',detail:'Linux'}]);
-  assert.throws(() => organicResults({error:'invalid key'}));
+test('the original Google home and web searches stay keyless in one frame', async () => {
+  const { frameUrl, startSearch } = await import('../lib/chrome.mjs');
+  assert.equal(frameUrl(null), 'https://www.google.com/webhp?igu=1');
+  for (const term of ['C++ & Rust', 'ಬೆಂಗಳೂರು', 'Arch #linux']) {
+    const url = new URL(frameUrl(startSearch(term, 'google')));
+    assert.equal(url.origin, 'https://www.google.com');
+    assert.equal(url.pathname, '/search');
+    assert.equal(url.searchParams.get('igu'), '1');
+    assert.equal(url.searchParams.get('q'), term);
+  }
+  assert.equal(frameUrl('https://example.com/search?q=1'), 'https://example.com/search?q=1');
+  assert.equal(frameUrl('https://google.com.example.org/'), 'https://google.com.example.org/');
 });
 
-test('Google endpoint uses a server-only key and returns only normalized results', async t => {
+test('web search is never relayed by the reader server', async () => {
   const { default: reader } = await import('../api/reader.js');
-  const saved = process.env.SERPER_API_KEY;
-  t.after(() => {
-    if (saved === undefined) delete process.env.SERPER_API_KEY;
-    else process.env.SERPER_API_KEY = saved;
-  });
   const response = {
-    setHeader() {}, status(code) { this.code = code; return this; },
-    json(body) { this.body = body; }, end() {},
+    setHeader() {}, status(code) { this.code = code; return this; }, end() {},
   };
-  const query = { source: 'google', q: 'C++ & Rust' };
-  const request = { method: 'GET', query, headers: {} };
-  const fetchMock = t.mock.method(globalThis, 'fetch', async () =>
-    Response.json({ organic: [{ title: 'Docs', link: 'https://example.com/doc' }], metadata: 'private' })
-  );
-  delete process.env.SERPER_API_KEY;
-  await reader(request, response);
-  assert.equal(response.code, 503);
-  assert.equal(fetchMock.mock.calls.length, 0);
-  process.env.SERPER_API_KEY = 'test-only';
-  await reader(request, response);
-  const [url, init] = fetchMock.mock.calls[0].arguments;
-  assert.equal(url, 'https://google.serper.dev/search');
-  assert.equal(init.headers['X-API-KEY'], 'test-only');
-  assert.equal(JSON.parse(init.body).q, query.q);
-  assert.equal(response.code, 200);
-  assert.deepEqual(response.body, { results: [{ title:'Docs', url:'https://example.com/doc', detail:'' }] });
-  fetchMock.mock.mockImplementation(async () => new Response('quota', {status:429}));
-  await reader(request, response);
-  assert.equal(response.code, 429);
+  await reader({ method: 'GET', query: { q: 'test', source: 'google' } }, response);
+  assert.equal(response.code, 400);
 });

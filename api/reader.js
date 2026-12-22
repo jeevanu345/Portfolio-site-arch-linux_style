@@ -1,21 +1,10 @@
-const { googleSearch } = require('../lib/google');
+// Only relay the requested personal feed. No shared index, storage or arbitrary URLs.
 module.exports = async function reader(req, res) {
     res.setHeader('Cache-Control', 'private, no-store');
-    const key = process.env.SERPER_API_KEY?.trim();
-    if (req.method === 'GET' && req.query.capabilities === '1') {
-        return res.status(200).json({ google: Boolean(key) });
-    }
     const { q, source } = req.query;
     if (req.method !== 'GET' || typeof q !== 'string' || !q.trim() || q.length > 256 ||
-        !['google', 'wiki', 'news'].includes(source)) return res.status(400).end();
+        !['wiki', 'news'].includes(source)) return res.status(400).end();
 
-    if (source === 'google') {
-        try {
-            return await googleSearch(req, res, key);
-        } catch {
-            return res.status(502).end();
-        }
-    }
     const news = source === 'news';
     const url = new URL(news
         ? 'https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en'
