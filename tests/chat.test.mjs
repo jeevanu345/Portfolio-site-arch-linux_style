@@ -25,3 +25,9 @@ test('Sequoia uses one tab, clears old persisted history and rejects corrupt dat
   assert.deepEqual(readHistory(),[]);
   assert.equal(saveHistory(messages),false);
 });
+
+test('Sequoia does not name where messages are sent', async () => {
+    const { readFile } = await import('node:fs/promises');
+    const app = await readFile(new URL('../components/apps/sequoia.jsx', import.meta.url), 'utf8');
+    assert.doesNotMatch(app, /NVIDIA/i);
+});

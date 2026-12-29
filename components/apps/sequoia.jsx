@@ -98,7 +98,7 @@ export default function SequoiaAI({ active }) {
                 <button key={prompt} type="button" onClick={() => send(prompt)}>{prompt}</button>
             ))}</div>}
             <form className="arch-contact p-0" onSubmit={event => { event.preventDefault(); send(query); }}>
-                <small>{stored ? 'Chat stays in this tab until you close it or start a new chat.' : 'Storage unavailable. Chat lasts until you leave.'} Messages go to NVIDIA.</small>
+                <small>{stored ? 'Chat stays in this tab until you close it or start a new chat.' : 'Storage unavailable. Chat lasts until you leave.'}</small>
                 <label>Your question<textarea ref={composer} rows={2} onKeyDown={event => {
                     if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
                         event.preventDefault();
