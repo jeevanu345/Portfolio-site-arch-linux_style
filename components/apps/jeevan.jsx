@@ -76,7 +76,7 @@ function Education() {
                     <div className=" text-lg md:text-xl text-left font-bold leading-tight">
                         B.M.S College of Engineering, VTU – Bengaluru
                     </div>
-                    <div className=" text-sm text-gray-400 mt-0.5">Aug 2022 - Jun 2026</div>
+                    <div className=" text-sm text-gray-400 mt-0.5">Aug 2022 - Sep 2026</div>
                     <div className=" text-sm md:text-base">Bachelor of Engineering in Information Science & Engineering</div>
                 </li>
                 <li className="list-disc mt-5">

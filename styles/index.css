@@ -1168,9 +1168,7 @@ input[type='range'].arch-slider::-webkit-slider-thumb {
     box-shadow: 0 3px 12px #0003;
 }
 .boot-avatar img {
-    width: 165%;
-    max-width: none;
-    transform: translate(-35%, -13%);
+    width: 100%;
 }
 .boot-user strong {
     font-weight: 600;
