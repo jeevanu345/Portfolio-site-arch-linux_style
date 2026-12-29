@@ -1,34 +1,23 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { readPreference, writePreference } from '../../lib/preferences';
+import { maxLength, maxMessages, readHistory, saveHistory } from '../../lib/chat-history.mjs';
 
-const historyKey = 'portfolio-sequoia-v2';
-const maxLength = 4000;
-const maxMessages = 20;
 const prompts = ['What has Jeevan built?', 'How does TapCart work?', 'Where can I find RaftKV?'];
-
-function readHistory() {
-    try {
-        const session = JSON.parse(readPreference(historyKey) || '{}');
-        if (Date.now() - session.savedAt > 30 * 86400000 || !Array.isArray(session.messages)) return [];
-        return session.messages.filter(message =>
-            ['user', 'assistant'].includes(message?.role) &&
-            typeof message.content === 'string' && message.content.length <= maxLength
-        ).slice(-maxMessages);
-    } catch {
-        return [];
-    }
-}
 
 export default function SequoiaAI({ active }) {
     const [messages, setMessages] = useState(readHistory);
     const [query, setQuery] = useState('');
     const [pending, setPending] = useState(false);
     const [error, setError] = useState('');
+    const [stored, setStored] = useState(true);
+    const composer = useRef(null);
     const request = useRef(null);
     const log = useRef(null);
     const follow = useRef(true);
 
-    useEffect(() => () => request.current?.abort(), []);
+    useEffect(() => () => {
+        request.current?.abort();
+        request.current = null;
+    }, []);
 
     function cancel() {
         request.current?.abort();
@@ -46,7 +35,7 @@ export default function SequoiaAI({ active }) {
 
     function save(next) {
         setMessages(next);
-        writePreference(historyKey, JSON.stringify({ messages: next, savedAt: Date.now() }));
+        setStored(saveHistory(next));
     }
 
     async function send(text, retry = false) {
@@ -60,16 +49,22 @@ export default function SequoiaAI({ active }) {
         follow.current = true;
         setPending(true);
         setError('');
-        setQuery('');
+        if (!retry) setQuery('');
         if (!retry) save(conversation);
         const timeout = setTimeout(() => controller.abort(), 45000);
         try {
+            const turns = conversation.slice(-11);
+            if (turns[0].role === 'assistant') turns.shift();
             const response = await fetch('/api/chat', {
                 method: 'POST',
                 signal: controller.signal,
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ messages: conversation }),
+                body: JSON.stringify({ messages: turns }),
             });
+            if (response.status === 429) {
+                if (request.current === controller) setError('Please wait a minute before asking again.');
+                return;
+            }
             if (!response.ok) throw new Error('Chat unavailable');
             const result = await response.json();
             const answer = result?.choices?.[0]?.message?.content;
@@ -103,14 +98,20 @@ export default function SequoiaAI({ active }) {
                 <button key={prompt} type="button" onClick={() => send(prompt)}>{prompt}</button>
             ))}</div>}
             <form className="arch-contact p-0" onSubmit={event => { event.preventDefault(); send(query); }}>
-                <label>Your question<textarea value={query} maxLength={maxLength} onChange={event => setQuery(event.target.value)} /></label>
+                <small>{stored ? 'Chat stays in this tab until you close it or start a new chat.' : 'Storage unavailable. Chat lasts until you leave.'} Messages go to NVIDIA.</small>
+                <label>Your question<textarea ref={composer} rows={2} onKeyDown={event => {
+                    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+                        event.preventDefault();
+                        send(query);
+                    }
+                }} value={query} maxLength={maxLength} onChange={event => setQuery(event.target.value)} /></label>
                 <div className="arch-actions">
                     <button type="submit" disabled={pending || !query.trim()}>Send</button>
                     {pending && <button type="button" onClick={cancel}>Stop</button>}
                     {!pending && messages.at(-1)?.role === 'user' && (
                         <button type="button" onClick={() => send('', true)}>Retry</button>
                     )}
-                    <button type="button" onClick={() => { cancel(); setError(''); setQuery(''); save([]); }}>New chat</button>
+                    <button type="button" onClick={() => { cancel(); setError(''); setQuery(''); follow.current = true; save([]); composer.current?.focus(); }}>New chat</button>
                 </div>
             </form>
         </div>

@@ -8,6 +8,7 @@ const chatOrigin = process.env.PORTFOLIO_CHAT_ORIGIN || 'https://jeevanu.com';
 app.get('/api/reader', require('./api/reader'));
 
 app.post('/api/chat', express.json({ limit: '400kb' }), async (req, res) => {
+    res.setHeader('Cache-Control', 'private, no-store');
     try {
         const upstream = await fetch(new URL('/api/chat', chatOrigin), {
             method: 'POST',
@@ -15,6 +16,7 @@ app.post('/api/chat', express.json({ limit: '400kb' }), async (req, res) => {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(req.body),
         });
+        if (upstream.status === 429) res.setHeader('Retry-After', upstream.headers.get('Retry-After') || '60');
         res.status(upstream.status).type('json').send(await upstream.text());
     } catch {
         res.status(502).json({ message: 'Chat is temporarily unavailable' });
