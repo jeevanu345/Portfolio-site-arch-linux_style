@@ -90,7 +90,8 @@ export default function Window({
         hideSideBar(id, !mobile && (full || rect.x < 68));
         if (!node.current.contains(document.activeElement)) {
             (
-                node.current.querySelector('.arch-terminal input') ||
+                // Not on phones for Sequoia, where the keyboard would cover its welcome.
+                node.current.querySelector(mobile ? '.arch-terminal input' : '.arch-terminal input, .sequoia-cli textarea') ||
                 node.current
             ).focus({ preventScroll: true });
         }

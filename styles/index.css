@@ -291,54 +291,169 @@ input[type='range'].arch-slider::-webkit-slider-thumb {
         font-size: 10px;
     }
 }
-.arch-chat {
+/* Sequoia runs as a terminal program. */
+.sequoia-cli {
     height: 100%;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
-    padding: 0.9rem;
+    gap: 0.75rem;
+    padding: 12px 14px;
+    color: #d3d7cf;
+    background: #0c0c0c;
+    font:
+        14px/1.5 'DejaVu Sans Mono',
+        Menlo,
+        'Noto Sans Mono',
+        'Liberation Mono',
+        Consolas,
+        monospace;
+    cursor: text;
+    user-select: text;
 }
-.arch-chat form, .arch-chat label {
-    display: grid;
-    gap: 0.45rem;
-    min-width: 0;
+.sequoia-cli > * {
+    flex: none;
 }
-.arch-chat small {
-    color: #c2d2e5;
-    line-height: 1.4;
+.sequoia-cli button {
+    font: inherit;
+    text-align: left;
+    background: none;
+    border: 0;
+    border-radius: 3px;
+    cursor: pointer;
 }
-.arch-chat-log {
-    flex: 1 1 0;
-    min-height: 7rem;
-    overflow: auto;
-    display: grid;
-    align-content: start;
-    gap: 0.55rem;
+.sequoia-cli button:disabled {
+    opacity: 0.45;
+    cursor: default;
 }
-.arch-chat-log p {
-    background: #1e3047;
-    padding: 0.6rem 0.7rem;
-    border-radius: 0.4rem;
-    overflow-wrap: anywhere;
-    white-space: pre-wrap;
-}
-.arch-chat textarea {
-    width: 100%;
-    min-width: 0;
-    min-height: 75px;
-    padding: 0.5rem;
-    color: var(--arch-ink);
-    background: #0f1825;
-    border: 1px solid var(--arch-line);
-    border-radius: 0.4rem;
-}
-.arch-chat a {
-    color: var(--arch-accent);
+.sequoia-cli a {
+    color: #7ccf8a;
     text-decoration: underline;
 }
-.arch-chat button:disabled {
-    opacity: 0.58;
+.cli-accent {
+    color: #7ccf8a;
+}
+.cli-dim {
+    color: #8f948a;
+}
+.cli-welcome {
+    align-self: flex-start;
+    max-width: 100%;
+    padding: 0.6rem 2ch;
+    border: 1px solid #4a5a4d;
+    border-radius: 8px;
+}
+.cli-command,
+.cli-note p {
+    display: flex;
+    gap: 2ch;
+}
+.cli-command {
+    width: 100%;
+    padding: 2px 0;
+}
+.cli-command b,
+.cli-note b {
+    flex: none;
+    min-width: 9ch;
+    color: #7ccf8a;
+}
+.cli-command:hover,
+.cli-command[data-picked] {
+    background: #1c2a20;
+}
+.sequoia-cli [role='log'] {
+    display: grid;
+    gap: 0.75rem;
+}
+.sequoia-cli [role='log']:empty {
+    display: none;
+}
+.cli-user,
+.cli-reply {
+    display: flex;
+    gap: 1ch;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.cli-user {
+    padding: 0.3rem 1ch;
+    margin-inline: -1ch;
+    color: #b9beb3;
+    background: #1b1d1b;
+}
+.cli-reply > span:last-child,
+.cli-user > span:last-child {
+    min-width: 0;
+}
+.cli-error {
+    color: #ef8a80;
+}
+.cli-composer {
+    display: flex;
+    gap: 1ch;
+    padding: 0.6rem 1.5ch;
+    border: 1px solid #3a3f3a;
+    border-radius: 8px;
+}
+.cli-composer[data-focused] {
+    border-color: #7ccf8a;
+}
+.cli-line {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+/* The real field sits unseen over the line, so typing and phone keyboards work. */
+.cli-line textarea {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    font: inherit;
+    resize: none;
+    overflow: hidden;
+    opacity: 0;
+    cursor: text;
+}
+@media (pointer: coarse) {
+    .cli-line textarea {
+        font-size: 16px;
+    }
+}
+.cli-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 2ch;
+    color: #8f948a;
+    font-size: 12.5px;
+}
+.cli-footer button {
+    min-height: 32px;
+}
+.cli-footer button:not(:disabled):hover {
+    color: #d3d7cf;
+}
+.cli-footer small {
+    margin-left: auto;
+    font-size: inherit;
+}
+.reply-word {
+    animation: reply-word 240ms ease-out both;
+}
+@keyframes reply-word {
+    from {
+        opacity: 0;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .reply-word {
+        animation: none;
+    }
 }
 .arch-actions {
     display: flex;
