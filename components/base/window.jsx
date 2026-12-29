@@ -3,6 +3,7 @@ import Draggable from 'react-draggable';
 import { Copy, Minus, Square, X } from 'lucide-react';
 import Settings from '../apps/settings';
 import { displayTerminal } from '../apps/terminal';
+import { createGenie } from './genie';
 import {
     clampWindow,
     snapWindow,
@@ -32,6 +33,8 @@ export default function Window({
     const [restore, setRestore] = useState(() => startWindow(id, bounds));
     const [max, setMax] = useState(false);
     const [closing, setClosing] = useState(false);
+    // A terminal names its window after the folder it is in.
+    const [heading, setHeading] = useState(null);
     const mobile = bounds.width < 700;
     const full = mobile || max;
     const rect = full
@@ -50,6 +53,28 @@ export default function Window({
         observer.observe(parent);
         return () => observer.disconnect();
     }, []);
+
+    const genie = useRef(null);
+    const wasMinimized = useRef(false);
+    useLayoutEffect(() => {
+        const away = Boolean(minimized);
+        if (away === wasMinimized.current) return;
+        wasMinimized.current = away;
+        if (!genie.current) {
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            genie.current = createGenie({
+                node: node.current,
+                id,
+                rect,
+                from: away ? 0 : 1,
+                onDone: () => {
+                    genie.current = null;
+                },
+            });
+        }
+        genie.current.toward(away ? 1 : 0);
+    }, [minimized]);
+    useEffect(() => () => genie.current?.stop(), []);
 
     useEffect(() => {
         if (!closing) return;
@@ -99,7 +124,7 @@ export default function Window({
                 currBgImgName={bg_image_name}
             />
         ) : id === 'terminal' ? (
-            displayTerminal(addFolder, openApp)
+            displayTerminal(addFolder, openApp, setHeading)
         ) : (
             <Screen openApp={openApp} />
         );
@@ -125,7 +150,12 @@ export default function Window({
                     minimized ? 'minimized' : '',
                     closing ? 'closing' : '',
                 ].join(' ')}
-                style={{ width: rect.width, height: rect.height }}
+                style={{
+                    width: rect.width,
+                    height: rect.height,
+                    // Draggable places the window with a transform, so scaling must pivot there.
+                    '--pivot': `${rect.x + rect.width / 2}px ${rect.y + rect.height / 2}px`,
+                }}
                 onPointerDownCapture={() => {
                     if (!isFocused) focus(id);
                 }}
@@ -140,7 +170,7 @@ export default function Window({
                             setMax(!max);
                     }}
                 >
-                    <span>{id === "gedit" ? "Write — Thunderbird" : title}</span>
+                    <span>{id === "gedit" ? "Write — Thunderbird" : heading ?? title}</span>
                     <div>
                         <button
                             aria-label="Minimize"

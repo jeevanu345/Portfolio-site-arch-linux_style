@@ -203,43 +203,93 @@ input[type='range'].arch-slider::-webkit-slider-thumb {
 }
 .arch-terminal {
     min-height: 100%;
-    padding: 0.9rem;
-    color: #dcecff;
-    background: #111c2a;
+    padding: 8px 10px;
+    color: #d3d7cf;
+    background: #0c0c0c;
     font:
-        0.93rem/1.6 ui-monospace,
-        SFMono-Regular,
+        15px/1.35 'DejaVu Sans Mono',
+        Menlo,
+        'Noto Sans Mono',
+        'Liberation Mono',
         Consolas,
         monospace;
+    cursor: text;
+    user-select: text;
 }
-.arch-terminal > p {
-    color: var(--arch-muted);
-    margin-bottom: 0.45rem;
-}
-.arch-terminal-row {
+.arch-terminal-row,
+.arch-terminal-line {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
-.arch-terminal-row p {
-    color: #adc9e1;
-    margin-bottom: 0.4rem;
+.arch-terminal-dir {
+    color: #729fcf;
+    font-weight: 700;
 }
-.arch-terminal-prompt {
-    color: #96dcba;
+.arch-terminal-line {
+    position: relative;
 }
-.arch-terminal form {
+/* The real field sits unseen over the line, so typing and phone keyboards work. */
+.arch-terminal-line input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    font-size: 16px;
+    cursor: text;
+}
+.arch-terminal-cursor {
+    box-shadow: inset 0 0 0 1px #d3d7cf;
+}
+.arch-terminal-cursor[data-focused] {
+    color: #0c0c0c;
+    background: #d3d7cf;
+    animation: cursor-blink 1.2s steps(1) infinite;
+}
+@keyframes cursor-blink {
+    50% {
+        color: #d3d7cf;
+        background: transparent;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .arch-terminal-cursor[data-focused] {
+        animation: none;
+    }
+}
+.fastfetch {
     display: flex;
-    align-items: center;
-    gap: 0.5rem;
+    flex-wrap: wrap;
+    gap: 0 3ch;
+    margin-bottom: 0.7rem;
 }
-.arch-terminal form input {
-    flex: 1;
-    min-width: 0;
-    min-height: 44px;
-    padding: 0.25rem 0.4rem;
-    background: #0a1420;
-    border: 1px solid var(--arch-line);
-    border-radius: 0.3rem;
+.fastfetch pre {
+    color: #1793d1;
+    font: inherit;
+    font-weight: 700;
+    line-height: 1.15;
+    white-space: pre;
+}
+.fastfetch b {
+    color: #1793d1;
+}
+.fastfetch-colors {
+    display: flex;
+}
+:not(.fastfetch-colors) + .fastfetch-colors {
+    margin-top: 1em;
+}
+.fastfetch-colors i {
+    width: 3ch;
+    height: 1.2em;
+}
+@media (max-width: 700px) {
+    .arch-terminal {
+        font-size: 13px;
+    }
+    .fastfetch pre {
+        font-size: 10px;
+    }
 }
 .arch-chat {
     height: 100%;
@@ -660,6 +710,7 @@ input[type='range'].arch-slider::-webkit-slider-thumb {
 .main-window {
     display: flex;
     flex-direction: column;
+    transform-origin: var(--pivot);
     position: absolute;
     left: 0;
     top: 0;
@@ -686,9 +737,27 @@ input[type='range'].arch-slider::-webkit-slider-thumb {
 .main-window.closing,
 .main-window.minimized {
     opacity: 0;
-    scale: 0.94;
     visibility: hidden;
     pointer-events: none;
+}
+.main-window.closing {
+    scale: 0.94;
+}
+/* Genie minimize: components/base/genie.js draws the window into its dock button. */
+.main-window.minimized,
+.main-window[data-genie] {
+    transition: none;
+}
+/* Above the dock, so the window is seen leaving and entering its icon. */
+.main-window[data-genie='moving'] {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: none;
+    z-index: 55;
+}
+/* A tucked dock comes out while a window is travelling into it. */
+.window-parent[data-genie='moving'] .dock-wrap {
+    transform: none;
 }
 .title-bar {
     height: 34px;
@@ -813,7 +882,6 @@ input[type='range'].arch-slider::-webkit-slider-thumb {
     grid-template-columns: auto minmax(0, 1fr);
     column-gap: 18px;
     padding: 16px;
-    animation: appear 210ms var(--ease-out) backwards;
 }
 .arch-project + .arch-project {
     border-top: 1px solid var(--arch-line);
@@ -886,6 +954,9 @@ input[type='range'].arch-slider::-webkit-slider-thumb {
     flex-direction: column;
     flex: 1;
     padding-bottom: 24px;
+}
+/* Only a change of section slides in; opening the window has its own animation. */
+.about-body[data-switched] {
     animation: appear 230ms var(--ease-out);
 }
 .about-body > * {

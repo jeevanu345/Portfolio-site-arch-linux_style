@@ -11,6 +11,7 @@ export default function SideBarApp({
     return (
         <button
             id={'sidebar-' + id}
+            data-dock={id}
             title={title}
             aria-label={title}
             className={isFocus[id] ? 'active' : ''}

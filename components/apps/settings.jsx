@@ -1,18 +1,18 @@
 import React from 'react';
-import { wallpapers } from '../../lib/preferences';
+import { previews } from '../../lib/preferences';
 
 export function Settings({ currBgImgName, changeBackgroundImage }) {
     return (
         <div className="wall-options">
             <h2>Desktop wallpaper</h2>
             <div>
-                {Object.entries(wallpapers).map(([key, src]) => (
+                {Object.keys(previews).map(key => (
                     <button
                         key={key}
                         aria-label={key === 'dusk' ? 'Pixel sunset' : key}
                         aria-pressed={key === currBgImgName}
                         onClick={() => changeBackgroundImage(key)}
-                        style={{ backgroundImage: 'url(' + src + ')' }}
+                        style={{ backgroundImage: 'url(' + previews[key] + ')' }}
                     />
                 ))}
             </div>

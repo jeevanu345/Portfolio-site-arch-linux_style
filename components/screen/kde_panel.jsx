@@ -31,6 +31,7 @@ export default function KdePanel(props) {
                         return (
                             <button
                                 key={index}
+                                data-dock={appId}
                                 className={`h-full w-12 shrink-0 flex justify-center items-center hover:bg-white hover:bg-opacity-10 cursor-pointer ${props.focused_windows[appId] ? 'border-b-2 border-ub-orange bg-white bg-opacity-10' : ''}`}
                                 onClick={() => props.openAppByAppId(appId)}
                             >

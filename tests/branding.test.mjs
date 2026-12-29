@@ -20,3 +20,11 @@ test('no PDF is published and the source listing has none either', async () => {
     const tree = JSON.parse(await readFile(new URL('data/source-files.json', root)));
     assert.deepEqual([...tree.linux, ...tree.regular].filter(file => file.endsWith('.pdf')), []);
 });
+
+test('the browser tab shows the penguin, at a fresh address so the old icon is not reused', async () => {
+    const svg = await readFile(new URL('public/images/logos/fevicon.svg', root), 'utf8');
+    assert.match(svg, /aria-label="Penguin"/);
+    const html = await readFile(new URL('index.html', root), 'utf8');
+    assert.match(html, /fevicon\.svg\?v=penguin1/);
+    assert.match(html, /logo\.png\?v=penguin1/);
+});

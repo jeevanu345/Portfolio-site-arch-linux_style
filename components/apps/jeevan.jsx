@@ -15,6 +15,7 @@ export default function AboutJeevanUGowda() {
         const saved = readPreference('about-section');
         return Object.hasOwn(sections, saved) ? saved : 'about';
     });
+    const [switched, setSwitched] = useState(false);
     const Content = sections[tab];
     return (
         <div className="about-app">
@@ -25,6 +26,7 @@ export default function AboutJeevanUGowda() {
                         aria-pressed={id === tab}
                         onClick={() => {
                             setTab(id);
+                            setSwitched(true);
                             writePreference('about-section', id);
                         }}
                     >
@@ -32,7 +34,7 @@ export default function AboutJeevanUGowda() {
                     </button>
                 ))}
             </nav>
-            <div className="about-body" key={tab}>
+            <div className="about-body" key={tab} data-switched={switched || undefined}>
                 <Content />
             </div>
         </div>
