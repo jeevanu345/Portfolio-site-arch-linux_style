@@ -28,3 +28,10 @@ test('the browser tab shows the penguin, at a fresh address so the old icon is n
     assert.match(html, /fevicon\.svg\?v=penguin1/);
     assert.match(html, /logo\.png\?v=penguin1/);
 });
+
+test('spoken languages are listed as English, Kannada, Hindi', async () => {
+    const { readFile } = await import('node:fs/promises');
+    const read = async (file) => (await readFile(new URL('../' + file, import.meta.url), 'utf8')).replace(/\s+/g, ' ');
+    assert.match(await read('components/apps/jeevan.jsx'), /I speak English, Kannada and Hindi/);
+    assert.match(await read('components/apps/terminal.jsx'), /languages: \['English', 'Kannada', 'Hindi'\]/);
+});

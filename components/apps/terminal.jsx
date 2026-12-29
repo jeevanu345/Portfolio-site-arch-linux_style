@@ -14,7 +14,7 @@ const folders = {
     books: ['The Almanack of Naval Ravikant', 'The Magic of Thinking Big'],
     projects: ['RaftKV', 'Code-Repair-Agent', 'TapCart'],
     skills: ['Rust', 'Python', 'TypeScript', 'Docker', 'Linux'],
-    languages: ['English', 'Hindi', 'Kannada'],
+    languages: ['English', 'Kannada', 'Hindi'],
     interests: ['software engineering', 'deep learning', 'distributed systems'],
 };
 const appCommands = {

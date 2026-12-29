@@ -55,7 +55,7 @@ function About() {
             <p>Software engineer in Bengaluru, India</p>
             <h3>Outside of code</h3>
             <p>
-                I sing, play guitar and enjoy football. I speak Kannada, English
+                I sing, play guitar and enjoy football. I speak English, Kannada
                 and Hindi.
             </p>
             <h3>Contact</h3>
